@@ -50,6 +50,15 @@ export function createDraft(deps: DraftDeps) {
     return d && !draftIsEmpty(d) && d.version < latest() ? d.version : null;
   });
 
+  // What the next write builds on. An empty draft holds nothing made on its version, so
+  // it moves to the latest: kept at its old number, its first tune would bind the stage
+  // back to a version the user has long moved past, one without the knob just tuned.
+  const base = (): DraftInput => {
+    const d = draft();
+    if (!d) return emptyDraft(latest());
+    return draftIsEmpty(d) && d.version < latest() ? { ...d, version: latest() } : d;
+  };
+
   // --- writes: local at once, server after a short pause ---
 
   let saveTimer = 0;
@@ -68,19 +77,19 @@ export function createDraft(deps: DraftDeps) {
     }
   }
   function writeDraft(fn: (d: DraftInput) => DraftInput) {
-    const base = draft() ?? emptyDraft(boundVersion() ?? latest());
+    const from = base();
     const next = fn({
-      ...base,
-      answers: { ...base.answers },
-      borrowed: { ...base.borrowed },
-      tunedOn: Object.fromEntries(Object.entries(base.tunedOn).map(([k, v]) => [k, { ...v }])),
-      comments: [...base.comments],
-      others: { ...base.others },
-      askComments: { ...base.askComments },
-      otherImages: { ...base.otherImages },
-      askCommentImages: { ...base.askCommentImages },
-      answerComments: { ...base.answerComments },
-      requests: [...base.requests],
+      ...from,
+      answers: { ...from.answers },
+      borrowed: { ...from.borrowed },
+      tunedOn: Object.fromEntries(Object.entries(from.tunedOn).map(([k, v]) => [k, { ...v }])),
+      comments: [...from.comments],
+      others: { ...from.others },
+      askComments: { ...from.askComments },
+      otherImages: { ...from.otherImages },
+      askCommentImages: { ...from.askCommentImages },
+      answerComments: { ...from.answerComments },
+      requests: [...from.requests],
     });
     batch(() => {
       setDraft(next);
@@ -207,7 +216,7 @@ export function createDraft(deps: DraftDeps) {
     const m = design();
     if (!m || sending()) return false;
     await flush();
-    const d = draft() ?? emptyDraft(boundVersion() ?? latest());
+    const d = base();
     setSending(true);
     try {
       const { reply } = await api.reply(m.id, { ...shape(d), ...toField() });
