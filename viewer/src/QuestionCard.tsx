@@ -1,12 +1,11 @@
 // The agent's question: its words, the options, and Send. Beside the design it
 // fills the margin with pictures to read; on a phone it is a sheet over the design's
-// lower part, its answers one row a finger swipes, opened and closed from the bar under
-// it (PhoneBar), or swiped down to a dot that leaves the design the whole screen. A tap puts an option on the stage as your pick; the same option
+// lower part, its answers one row a finger swipes, opened and closed from the foot under
+// it (PhoneFoot.tsx), or swiped down to a dot that leaves the design the whole screen. A tap puts an option on the stage as your pick; the same option
 // again, or Send, moves on to the next question still owed, or sends the reply
 // when none is.
 
 import { createSignal, type JSX, Show } from "solid-js";
-import { specShown } from "./Spec.tsx";
 import type { Ask } from "../../server/types.ts";
 import { readonly } from "./host.ts";
 import { Icon } from "./icons.tsx";
@@ -16,7 +15,6 @@ import { SendTo } from "./SendTo.tsx";
 import type { Shortlists } from "./shortlist.ts";
 import { sideAsk } from "./SideBySide.tsx";
 import type { DesignScreenState } from "./state.ts";
-import { questionDotted } from "./QuestionDot.tsx";
 
 // Under this a grabber was tapped; past SWIPE_AWAY a drag down puts the sheet away.
 const GRAB_SLOP = 6;
@@ -242,48 +240,6 @@ export function QuestionCard(props: {
           }}
         </Show>
       )}
-    </Show>
-  );
-}
-
-// A phone's foot: Question and Spec, each a sheet over the design's lower part. The
-// question's opens by itself while one waits (the card shows unless put away), and this
-// puts it away and brings it back, on the first question still owed. It stays while
-// anything can still be sent, a question with a drafted answer too, or putting that one
-// away would leave no way back to its Send. Spec is the bottom panel's Spec.
-export function PhoneBar(props: { s: DesignScreenState; ref?: (el: HTMLElement) => void }) {
-  const s = props.s;
-  const asks = () => new Set(s.flow().map((e) => e.ask.id));
-  const n = () => [...asks()].filter((id) => !isBuiltinAsk({ id })).length;
-  const waiting = () => asks().size > 0 && !s.design()?.archivedAt;
-  const up = () => !s.questionHidden() && !!s.curAsk() && !s.design()?.archivedAt;
-  const spec = () => s.panel() === "spec";
-  return (
-    <Show when={!questionDotted(s)}>
-      <nav class="pbar" aria-label="Question and spec" ref={(el) => props.ref?.(el)}>
-        <button
-          type="button"
-          classList={{ q: waiting(), on: up() }}
-          aria-pressed={up()}
-          disabled={!waiting() && !up()}
-          title={waiting() || up() ? undefined : "Nothing to answer"}
-          onClick={() => (up() ? s.setCardMin(true) : s.goOwed())}
-        >
-          <Show when={n()} fallback="Question">
-            {(k) => `Question · ${k()}`}
-          </Show>
-        </button>
-        <Show when={specShown(s)}>
-          <button
-            type="button"
-            classList={{ on: spec() }}
-            aria-pressed={spec()}
-            onClick={() => s.setPanel(spec() ? null : "spec")}
-          >
-            Spec
-          </button>
-        </Show>
-      </nav>
     </Show>
   );
 }

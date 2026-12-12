@@ -69,7 +69,8 @@ activity. A link an agent sends opens Focus on that design, on its question when
 the viewer's own links open on the Board, fit to that design, where Enter or a double-click opens
 Focus. If you open the viewer at another address than agents reach the server at (a tailnet name,
 a tunnel), start the server with `MOCKPIT_PUBLIC_URL=https://that-host:8228` so their links use it. Needs you lists what's waiting on you. On a phone the Board is rows you swipe, and Focus
-is one frame with the question in a sheet.
+is one frame fitted to the screen: swipe or tap a chip to change alternative, hold a chip to pick or
+remove it, and Use or Send moves on to the next design waiting on you.
 
 <table>
   <tr>

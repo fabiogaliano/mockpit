@@ -138,6 +138,9 @@ const BOARD_LABEL = 44;
 // On a phone, a design this much wider than the screen is drawn as an artboard.
 const ARTBOARD_FROM = 1.15;
 const PHONE_BOARD_PAD = 16;
+// The tallest screen a phone design is drawn for, and how small a phone's page is fitted.
+const PHONE_SCREEN_H = 900;
+const PHONE_FIT_FLOOR = 0.45;
 const LABEL_AT = 14;
 // The live label gives way to those actions on an artboard too narrow for both.
 const LABEL_ROOM_ONE_VERSION = 360;
@@ -223,12 +226,21 @@ export function Stage(props: { s: DesignScreenState; onGoto?: (to: string) => vo
     return v ? frameKey(v.state, v.alternative) : "";
   });
   const activeH = () => contentH[fitKey()] ?? contentH[activeKey()] ?? 640;
+  const across = () => Math.min(1, availW() / frameW());
+  // A phone's page shows one screenful whole above its foot, so what is being chosen
+  // between is seen at once; a tap brings it to the width, to read. Never under
+  // PHONE_FIT_FLOOR of the width, where it would be a stamp, and a page longer than a
+  // screen scrolls for the rest.
   const fitScale = createMemo(() => {
-    const across = Math.min(1, availW() / frameW());
-    if (phone()) return Math.max(0.1, across);
+    if (page()) {
+      const room = availH() - cardInset().bottom - labelH();
+      const tall = Math.min(activeH(), PHONE_SCREEN_H);
+      return Math.max(0.1, Math.min(across(), Math.max(across() * PHONE_FIT_FLOOR, room / tall)));
+    }
+    if (phone()) return Math.max(0.1, across());
     const room = availH() - cardInset().bottom - BOARD_LABEL - BOARD_PAD;
     const tall = Math.min(activeH(), win().h);
-    return Math.max(0.1, Math.min(across, room > 120 ? room / tall : across));
+    return Math.max(0.1, Math.min(across(), room > 120 ? room / tall : across()));
   });
   // Every artboard side by side across the screen.
   const fitAll = createMemo(() => {
@@ -463,6 +475,19 @@ export function Stage(props: { s: DesignScreenState; onGoto?: (to: string) => vo
       el.removeEventListener("touchcancel", end);
     });
   });
+  // A phone's page fitted smaller than its width: a tap brings it to the width around the
+  // finger, where its parts are big enough to tap; Fit (below) goes back.
+  const shrunk = () => page() && zoom() === "fit" && fitScale() < across() - 0.01;
+  onMount(() => {
+    const el = layersEl;
+    const tap = (e: MouseEvent) => {
+      if (!shrunk() || s.tool() || !(e.target as Element).closest?.(".overlay")) return;
+      e.stopPropagation();
+      gestures.zoomAt(across() / fitScale(), e.clientX, e.clientY);
+    };
+    el.addEventListener("click", tap, true);
+    onCleanup(() => el.removeEventListener("click", tap, true));
+  });
   // Picking a width brings its artboard into view, fitted; "all" shows them all.
   createEffect(
     on([frameW, zoom], ([, z]) => {
@@ -570,6 +595,16 @@ export function Stage(props: { s: DesignScreenState; onGoto?: (to: string) => vo
     >
       <div class="stage" classList={{ tuning: s.tuning() }}>
         <ArrivedBanner s={s} />
+        <Show when={page() && zoom() !== "fit" && fitScale() < across() - 0.01}>
+          <button
+            type="button"
+            class="fitback"
+            style={{ bottom: `${cardInset().bottom + 4}px` }}
+            onClick={() => setZoom("fit")}
+          >
+            Fit
+          </button>
+        </Show>
         <div
           class="layers"
           ref={(el) => (layersEl = el)}

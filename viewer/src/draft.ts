@@ -40,6 +40,8 @@ export function createDraft(deps: DraftDeps) {
   // The reply the last Send stored, and whether a beat has passed since: an
   // undelivered reply after that beat, with no watcher, earns the line to wake the agent.
   const [sentId, setSentId] = createSignal<string | null>(null);
+  // How many replies went from here this visit: a phone moves on after each.
+  const [sends, setSends] = createSignal(0);
   const [beat, setBeat] = createSignal(false);
   const [sending, setSending] = createSignal(false);
 
@@ -203,6 +205,7 @@ export function createDraft(deps: DraftDeps) {
     batch(() => {
       setSent(true);
       setSentId(replyId);
+      setSends(sends() + 1);
     });
     armBeat();
   }
@@ -229,6 +232,7 @@ export function createDraft(deps: DraftDeps) {
         setDraft(null);
         setSent(true);
         setSentId(reply.id);
+        setSends(sends() + 1);
         done();
       });
       armBeat();
@@ -275,6 +279,7 @@ export function createDraft(deps: DraftDeps) {
     loadRecipients,
     sent,
     sentReply,
+    sends,
     sentDelivered,
     beatPassed,
     agentListening,

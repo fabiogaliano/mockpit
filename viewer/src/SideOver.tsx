@@ -1,7 +1,7 @@
 // The Board's rail over an open design, one press away. It opens on top so the design
 // keeps its size, and so two lists never sit side by side with States and Versions.
 
-import { createEffect, createResource, createSignal, onCleanup } from "solid-js";
+import { createEffect, createResource, createSignal, onCleanup, Show } from "solid-js";
 import { api } from "./api.ts";
 import { BoardRail, libraryOf } from "./BoardRail.tsx";
 import { root } from "./host.ts";
@@ -11,6 +11,9 @@ export function SideOver(props: {
   project: string;
   area: string | null;
   openQuestion: { slug: string; id: string } | null;
+  // A phone opens it from its ⋯ sheet: no button of its own, and the way to open it.
+  bare?: boolean;
+  opener?: (open: () => void) => void;
 }) {
   const [open, setOpen] = createSignal(false);
   const [projects] = createResource(() => api.projects().catch(() => []));
@@ -46,28 +49,33 @@ export function SideOver(props: {
     onCleanup(() => doc.removeEventListener("keydown", onKey, true));
   });
 
+  const show = () => {
+    setOpen(true);
+    // Pressed long after the hover, or again later: show what's there now.
+    if (wanted()) {
+      void refetch();
+      void refetchTree();
+    } else setWanted(true);
+  };
+  props.opener?.(show);
+
   return (
     <>
-      <button
-        type="button"
-        class="ib mside"
-        ref={(el) => (btn = el)}
-        aria-label="Open the pages"
-        aria-expanded={open()}
-        title="Pages"
-        onPointerEnter={() => setWanted(true)}
-        onFocus={() => setWanted(true)}
-        onClick={() => {
-          setOpen(true);
-          // Pressed long after the hover, or again later: show what's there now.
-          if (wanted()) {
-            void refetch();
-            void refetchTree();
-          } else setWanted(true);
-        }}
-      >
-        <Icon name="menu" />
-      </button>
+      <Show when={!props.bare}>
+        <button
+          type="button"
+          class="ib mside"
+          ref={(el) => (btn = el)}
+          aria-label="Open the pages"
+          aria-expanded={open()}
+          title="Pages"
+          onPointerEnter={() => setWanted(true)}
+          onFocus={() => setWanted(true)}
+          onClick={show}
+        >
+          <Icon name="menu" />
+        </button>
+      </Show>
       <div class="side-over" ref={(el) => (panel = el)}>
         {/* Clear, not dimmed: the design stays readable, and a frame can't report a click. */}
         <div class="side-scrim" classList={{ on: open() }} aria-hidden="true" onClick={close} />

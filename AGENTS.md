@@ -639,9 +639,18 @@ Stances reversed knowingly, so nobody restores them by accident:
     touching the page stops the count.
   - **Phone and tablet** (`viewport.ts`). Under 700 px the Board is its sections as rows
     a finger swipes (scroll-snap), a flow's steps numbered 1, 2, 3, 3b, and a tap opens
-    Focus. Focus is one frame a swipe walks through the states, with a counter; Question
-    and Spec are sheets over a bar (`PhoneBar`, `QuestionCard`, `BottomPanel`), the
-    question's opening by itself while one waits, and there is no Side by side. From 700
+    Focus. Focus is one frame fitted whole above its foot (a tap brings it to the width,
+    Fit goes back; `fitScale` in `Stage.tsx`), and a swipe walks the state's alternatives,
+    or its states where there is one alternative. The top bar is the way up, the name with
+    the state to pick under it, "N to decide" and ⋯ (`PhoneTop.tsx`): ⋯ holds versions and
+    history, Activity, Spec, the view, Pages and Archive, each a sheet. The foot
+    (`PhoneFoot.tsx`) is the alternatives as chips (a tap shows one, a tap on the one on
+    stage opens its note, a hold offers Pick and Remove), then New version, Try, Comment
+    and one button: Use while picks wait, else Send. The question is a sheet over the foot
+    (`QuestionCard`), opening by itself while one waits; history and activity are a bottom
+    panel (`BottomPanel`); there is no Side by side. "To decide" (`waiting.ts`) is the
+    designs with an open question and the ideas with several alternatives and none in
+    use, and a Send or a Use opens the next of them. From 700
     to 1099 px the canvas takes touch (one finger pans, two pinch, a double tap opens
     Focus), the rail slides in from ☰, and Focus's states column is pictures only.
     Tablet is an iPad mini either way round: under its row in the width menu, Portrait

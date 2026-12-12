@@ -5,11 +5,12 @@
 // one frame, and a panel on
 // its right that a question opens; Spec and Activity open there from ⋯ (Margins.tsx). Esc and the
 // page in the path go back up to the Board, fit to the frame. A phone has no room beside
-// the design: it is one frame a swipe walks through the states, named in tabs above with a
-// counter. Its foot is a bar of Question and Spec, each a sheet over the design's lower
-// part, the question's open by itself while one waits; above it one bar floats (New
-// version, the versions, Use, Try / Mark / Tune) while no sheet is up, and the version
-// label opens the history and the activity as a bottom panel.
+// the design: it is one frame, whole above its foot, that a swipe walks through the state's
+// alternatives (its states, where there is one alternative). Its top bar is the way up,
+// the name with the state to pick under it, what still waits across the project, and ⋯
+// (PhoneTop.tsx); its foot the alternatives as chips and one row of tools ending in Use or
+// Send (PhoneFoot.tsx), with the question's sheet over it while one waits. A Send or a Use
+// moves on to the next design that waits.
 
 import type { DesignDetail, Shortlist } from "./api.ts";
 import { rememberRecent } from "./Jump.tsx";
@@ -64,7 +65,7 @@ import {
 } from "./Margins.tsx";
 import { NotFound } from "./NotFound.tsx";
 import { OutlineChips, PlannedStage, StateAsk } from "./Outlines.tsx";
-import { PhoneBar, QuestionCard } from "./QuestionCard.tsx";
+import { QuestionCard } from "./QuestionCard.tsx";
 import { QuestionDot, questionDotted } from "./QuestionDot.tsx";
 import { ArchivedNote } from "./Questions.tsx";
 import { AnswerPills } from "./Kept.tsx";
@@ -92,8 +93,6 @@ import {
   SHEET_LOOKS,
 } from "./route.ts";
 import { usePopover } from "./popover.ts";
-import { PaletteTool } from "./PaletteTool.tsx";
-import { PreviewTool } from "./PreviewTool.tsx";
 import { Stage } from "./Stage.tsx";
 import type { ScreenOpen } from "./route.ts";
 import { carryToast, Toast } from "./toast.tsx";
@@ -102,7 +101,10 @@ import { Thumb } from "./Thumb.tsx";
 import { WakeLine } from "./Thread.tsx";
 import { createTune } from "./tune.ts";
 import { SendButton } from "./SendList.tsx";
-import { UseButton, VersionBar, VersionMenu } from "./VersionBar.tsx";
+import { UseButton, VersionMenu } from "./VersionBar.tsx";
+import { liveAlternatives, PhoneFoot, showAlternative } from "./PhoneFoot.tsx";
+import { PhoneMore, StatePick, WaitingButton } from "./PhoneTop.tsx";
+import { createWaiting, type WaitingList } from "./waiting.ts";
 import { draftIsEmpty, tuneListed } from "./logic.ts";
 import {
   canvasBox,
@@ -409,6 +411,27 @@ export function DesignScreen(props: {
     setOpeningSheet(false);
   });
   const nav = createFlowNav(s, props.project, props.slug, props.flow ?? null);
+  // A phone's list of what still waits, and its way on: once a Send or a Use has gone, the
+  // next design that waits opens, with how many are left. Nothing else waiting stays here.
+  const waiting = createWaiting(() => props.project);
+  createEffect(
+    on(
+      s.sends,
+      () => {
+        if (!phoneLayout() || presenting) return;
+        void waiting.fresh().then((list) => {
+          const rest = list.filter((w) => w.slug !== props.slug);
+          const next = rest[0];
+          if (!next) return;
+          const said = s.toast()?.text;
+          const back = `${host().location.pathname}${host().location.search}`;
+          navigate(designPath(props.project, next.slug), { focus: true });
+          carryToast({ text: `${said ? `${said} · ` : ""}${rest.length} left to decide` }, back);
+        });
+      },
+      { defer: true },
+    ),
+  );
   // Played from the Board's ▶ or P: the flow full screen, ended back on the Board.
   const presenting = opening.has("present");
   const endPresent = () =>
@@ -539,7 +562,6 @@ export function DesignScreen(props: {
       set(0);
     });
   };
-  const sheetUp = () => !s.questionHidden() && !!s.curAsk() && !s.design()?.archivedAt;
 
   // The canvas starts under the top bar and the flow bar; the border box,
   // since the top padding is the safe-area inset, which Safari changes as its
@@ -662,10 +684,21 @@ export function DesignScreen(props: {
     onCleanup(() => root().removeEventListener("keydown", onKey));
   });
 
-  // On a phone a swipe across the design walks the steps the tabs name, the frame following
-  // the finger: past SWIPE_STEP it goes on to the next and the next comes in from the other
-  // side, short of that it springs back, and past either end it only gives a little. Only
-  // the design takes it, so the answers' own row in the sheet still scrolls.
+  // On a phone a swipe across the design walks what there is to choose between, the frame
+  // following the finger: the state's alternatives, or with one alone the steps the state
+  // picker names. Past SWIPE_STEP it goes on to the next and the next comes in from the
+  // other side, short of that it springs back, and past either end it only gives a little.
+  // Only the design takes it, so the answers' own row in the sheet still scrolls.
+  const swipeTo = (by: 1 | -1): (() => void) | undefined => {
+    const live = reading() || undrawn() ? [] : liveAlternatives(s);
+    if (live.length > 1) {
+      const at = live.findIndex((v) => v.alternative === s.activeAlternative()?.alternative);
+      const to = at < 0 ? undefined : live[at + by];
+      return to && (() => showAlternative(s, to.alternative));
+    }
+    const step = nav.near(by);
+    return step && (() => nav.go(step));
+  };
   const [swipeX, setSwipeX] = createSignal(0);
   const [gliding, setGliding] = createSignal(false);
   onMount(() => {
@@ -707,7 +740,7 @@ export function DesignScreen(props: {
         across = true;
       }
       setGliding(false);
-      setSwipeX(nav.near(dx < 0 ? 1 : -1) ? dx : dx * 0.25);
+      setSwipeX(swipeTo(dx < 0 ? 1 : -1) ? dx : dx * 0.25);
     };
     const up = (e: TouchEvent) => {
       const t0 = e.changedTouches[0];
@@ -715,15 +748,15 @@ export function DesignScreen(props: {
       const dx = t0.clientX - start.x;
       start = null;
       const by = dx < 0 ? 1 : -1;
-      const to = across && Math.abs(dx) >= SWIPE_STEP ? nav.near(by) : undefined;
+      const to = across && Math.abs(dx) >= SWIPE_STEP ? swipeTo(by) : undefined;
       if (!to || still()) {
         setSwipeX(0);
-        if (to) nav.go(to);
+        to?.();
         return;
       }
       const w = win().w;
       glide(-by * w, () => {
-        nav.go(to);
+        to();
         setGliding(false);
         setSwipeX(by * w);
         host().window.requestAnimationFrame(() =>
@@ -794,6 +827,8 @@ export function DesignScreen(props: {
           about={about}
           reading={reading()}
           tabs={m.statesShown()}
+          nav={nav}
+          waiting={waiting}
           shortlists={shortlists}
           m={m}
           bar={
@@ -816,8 +851,13 @@ export function DesignScreen(props: {
           }
         />
         {/* Beside a docked left margin the same steps are its first list. */}
-        <Show when={m.statesShown() && !m.leftDocked() && !sideRow() && !knobSideActive()}>
-          <FlowBar nav={nav} count={phoneLayout()}>
+        {/* A phone names the state under the design's name (StatePick). */}
+        <Show
+          when={
+            m.statesShown() && !phoneLayout() && !m.leftDocked() && !sideRow() && !knobSideActive()
+          }
+        >
+          <FlowBar nav={nav}>
             <Show when={outlining()}>
               <OutlineChips s={s} />
             </Show>
@@ -911,9 +951,6 @@ export function DesignScreen(props: {
               <Show when={reading()}>
                 <ReaderSend s={s} m={m} />
               </Show>
-              <Show when={!undrawn() && !sheetUp()}>
-                <VersionBar s={s} reading={reading()} />
-              </Show>
             </Show>
           </Show>
         </div>
@@ -938,7 +975,12 @@ export function DesignScreen(props: {
           >
             <div class="pdock" ref={(el) => measured(el, setDockH)}>
               <QuestionCard s={s} />
-              <PhoneBar s={s} ref={(el) => measured(el, setBarH)} />
+              <PhoneFoot
+                s={s}
+                reading={reading()}
+                undrawn={undrawn()}
+                ref={(el) => measured(el, setBarH)}
+              />
             </div>
             <Show when={questionDotted(s)}>
               <QuestionDot s={s} />
@@ -1129,6 +1171,8 @@ function TopRow(props: {
   reading: boolean;
   // Whether the state tabs are showing, which name the state where it isn't.
   tabs: boolean;
+  nav: FlowNav;
+  waiting: WaitingList;
   shortlists: Shortlists;
   m: Margins;
   // The version, Use and Send: in this row they cost the design no room.
@@ -1170,6 +1214,7 @@ function TopRow(props: {
     if (!copying) return failed();
     copying.then(() => s.setToast({ text: `Copied: ${name}` }), failed);
   };
+  let openPages: (() => void) | undefined;
   const [more, setMore] = createSignal(false);
   const closeMore = () => setMore(false);
   let moreMenu: HTMLDivElement | undefined;
@@ -1234,6 +1279,8 @@ function TopRow(props: {
           project={props.project}
           area={s.design()?.area ?? null}
           openQuestion={openQuestion()}
+          bare={phoneLayout()}
+          opener={(open) => (openPages = open)}
         />
         <a
           class="ib mup"
@@ -1265,6 +1312,9 @@ function TopRow(props: {
               {(state) => <span class="crumb-far crumb-sit">{`· ${state()}`}</span>}
             </Show>
           </nav>
+          <Show when={phoneLayout() && !props.reading}>
+            <StatePick nav={props.nav} />
+          </Show>
           <ReadyMark s={s} />
         </div>
         <Show when={!phoneLayout() && !props.reading && s.sheet.available()}>
@@ -1278,32 +1328,27 @@ function TopRow(props: {
             when={!phoneLayout()}
             fallback={
               <>
-                <Show when={archive()}>
-                  <button
-                    type="button"
-                    class="ib x-remove mend"
-                    aria-label={`Archive ${title()}`}
-                    title="Archive"
-                    onClick={() => void s.archiveDesign()}
-                  >
-                    <Icon name="close" />
-                  </button>
+                <span class="grow" />
+                {pill()}
+                <Show when={!readonly()}>
+                  <WaitingButton
+                    waiting={props.waiting}
+                    project={props.project}
+                    slug={props.slug}
+                  />
                 </Show>
-                <button
-                  type="button"
-                  class="ib mabout"
-                  aria-label={`About ${title()}`}
-                  title="About"
-                  aria-expanded={open()}
-                  aria-haspopup="dialog"
-                  ref={(el) => (btn = el)}
-                  onClick={() => {
+                <PhoneMore
+                  s={s}
+                  title={title()}
+                  reading={props.reading}
+                  onAbout={() => {
                     props.about.wake();
-                    setOpen(!open());
+                    setOpen(true);
                   }}
-                >
-                  <Icon name="info" />
-                </button>
+                  onPages={() => openPages?.()}
+                  onCopyName={copyName}
+                  onArchive={archive() ? () => void s.archiveDesign() : null}
+                />
               </>
             }
           >
@@ -1456,18 +1501,7 @@ function TopRow(props: {
           ref={(el) => (pop = el)}
         />
       </div>
-      <Show when={phoneLayout()}>
-        <span class="grow" />
-      </Show>
-      <div class="mzone mzone-mid">
-        <Show when={phoneLayout()}>
-          {pill()}
-          <Show when={!props.reading && s.design()}>
-            <PreviewTool s={s} qr={false} />
-            <PaletteTool s={s} />
-          </Show>
-        </Show>
-      </div>
+      <div class="mzone mzone-mid" />
       <div class="mzone mzone-end">
         <Show when={!phoneLayout()}>{pill()}</Show>
         {props.bar}
@@ -1556,7 +1590,7 @@ function ShortlistPill(props: { list: Shortlist; project: string }) {
 // The steps by name: the declared flow this screen is a step of, else the design's
 // own states in order. A step the agent still waits on is marked. The current
 // one stays in view however many there are, the next peeking past the edge.
-function FlowBar(props: { nav: FlowNav; count?: boolean; children?: JSX.Element }) {
+function FlowBar(props: { nav: FlowNav; children?: JSX.Element }) {
   const nav = props.nav;
   let list!: HTMLDivElement;
   createEffect(() => {
@@ -1612,12 +1646,6 @@ function FlowBar(props: { nav: FlowNav; count?: boolean; children?: JSX.Element 
         </Show>
         {props.children}
       </div>
-      {/* A phone's swipe walks them: where it is, of how many. */}
-      <Show when={props.count && nav.at() >= 0 && nav.steps().length > 1}>
-        <span class="fcount" aria-label={`Step ${nav.at() + 1} of ${nav.steps().length}`}>
-          {`${nav.at() + 1} / ${nav.steps().length}`}
-        </span>
-      </Show>
       {/* The way back to what they hold: each state's archived alternatives fold under it. */}
       <Show when={nav.emptied().length}>
         <select

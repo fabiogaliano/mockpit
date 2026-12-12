@@ -2873,6 +2873,7 @@ export function createDesignScreen(
     setCardMin,
     sent,
     sentReply: outbox.sentReply,
+    sends: outbox.sends,
     sentDelivered: outbox.sentDelivered,
     beatPassed: outbox.beatPassed,
     agentListening: outbox.agentListening,

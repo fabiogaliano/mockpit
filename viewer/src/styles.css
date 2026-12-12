@@ -4247,7 +4247,6 @@ html:has(.design-screen) {
 }
 .ib,
 .btn,
-.vlabel,
 .away,
 .ghost,
 .hthumb,
@@ -4258,7 +4257,7 @@ html:has(.design-screen) {
   transition-duration: 150ms;
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
-:is(.ib, .btn, .vlabel, .away, .ghost, .hthumb, .qcard .opt, .mini, .chip):not(:disabled):active {
+:is(.ib, .btn, .away, .ghost, .hthumb, .qcard .opt, .mini, .chip):not(:disabled):active {
   scale: 0.96;
 }
 @media (hover: hover) {
@@ -4276,9 +4275,6 @@ html:has(.design-screen) {
   }
   .btn.go:not(:disabled):hover {
     background: var(--t2);
-  }
-  .vlabel:hover {
-    background: var(--row);
   }
   .ghost:hover {
     opacity: 1;
@@ -4471,7 +4467,7 @@ html:has(.design-screen) {
   background: var(--panel);
   box-shadow: var(--dd-shadow);
 }
-.vbar .sendpop {
+.pfbar .sendpop {
   top: auto;
   bottom: calc(100% + 6px);
 }
@@ -4833,57 +4829,10 @@ html:has(.design-screen) {
 .mbottom > .sentnote:empty {
   display: none;
 }
-.vbar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  padding: 5px;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: 0 10px 30px #0006;
-}
-.vsep {
-  flex: none;
-  width: 1px;
-  height: 24px;
-  margin: 0 4px;
-  background: var(--line);
-}
-.vgroup,
 .tools {
   display: flex;
   align-items: center;
   gap: 2px;
-}
-.vlabel {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  padding: 2px 8px;
-  border-radius: 10px;
-}
-.vlabel.on {
-  background: var(--row);
-}
-.vlabel .v {
-  max-width: 120px;
-  overflow: hidden;
-  color: var(--t1);
-  font-size: 14px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vlabel .note {
-  max-width: 120px;
-  overflow: hidden;
-  color: var(--t4);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .away {
   display: inline-flex;
@@ -5961,42 +5910,327 @@ html:has(.design-screen) {
 .qdot.left .qdot-n {
   right: 4px;
 }
-.pbar {
+/* A phone's foot (PhoneFoot.tsx): the state's alternatives as chips, then one row of
+   tools ending in Use or Send. Everything a thumb presses is 44px. */
+.pfoot {
+  position: relative;
   display: flex;
+  flex-direction: column;
   gap: 8px;
   padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
 }
-.pbar button {
+.pchips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.pchips::-webkit-scrollbar {
+  display: none;
+}
+/* A hold on one is ours (Pick, Remove), not the browser's callout or a selection. */
+.pchip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  color: var(--t4);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pchip.on {
+  border-color: var(--t1);
+  background: var(--t1);
+  color: var(--page);
+}
+.pchip svg {
+  width: 15px;
+  height: 15px;
+}
+.pnote {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--t3);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.pacts {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--dd-shadow);
+}
+.pacts button {
+  display: flex;
   flex: 1;
-  height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
   border-radius: 10px;
   background: var(--row);
-  color: var(--t2);
-  font-size: 14px;
+  color: var(--t1);
+  font-size: 15px;
+  font-weight: 500;
 }
-.pbar button.q {
+.pacts .rm {
+  color: var(--danger);
+}
+.pacts svg {
+  width: 16px;
+  height: 16px;
+}
+.pfbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pfbar:not(:has(button)) {
+  display: none;
+}
+.pfbar .tools {
+  gap: 8px;
+}
+.pfbar .ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--row);
+}
+.pfbar .btn {
+  height: 44px;
+  border-radius: 12px;
+}
+.pfbar .btn.vnew {
+  width: 44px;
+}
+.pfbar :is(.btn.go, .btn.use, .fsend) {
+  min-width: 96px;
+  justify-content: center;
+  padding: 0 18px;
+  font-size: 15px;
+}
+/* The one button says how many picks it takes, where the top bar's has room for less. */
+.pfbar .btn.use .lbl {
+  display: inline;
+}
+.pfbar .btn.use .sh {
+  display: none;
+}
+.pfbar .pq {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--q) 22%, var(--panel));
   color: var(--q);
+  font-size: 14px;
   font-weight: 600;
 }
-.pbar button.on {
+.pfbar .pq.on {
   background: var(--fill);
   color: var(--t1);
 }
-.pbar button:disabled {
-  opacity: 0.45;
+/* Back from a tap's zoom to the whole page above the foot. */
+.fitback {
+  position: fixed;
+  left: 50%;
+  z-index: 5;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--t1);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--dd-shadow);
+  translate: -50% 0;
+}
+/* A phone's top bar (PhoneTop.tsx): the state under the name, what waits, and ⋯. */
+.design-screen.phone .mname {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+}
+.design-screen.phone .mcrumb {
+  grid-area: 1 / 1;
+}
+.mstate {
+  position: relative;
+  display: inline-flex;
+  grid-area: 2 / 1 / 3 / 3;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  max-width: calc(100% - 10px);
+  height: 22px;
+  margin-left: 10px;
+  color: var(--t4);
+  font-size: 13px;
+}
+.mstate span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mstate svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+/* 16px, or Safari zooms the page when the picker opens. */
+.mstate select {
+  position: absolute;
+  inset: -8px 0;
+  width: 100%;
+  height: calc(100% + 16px);
+  font-size: 16px;
+  opacity: 0;
+}
+.mwait {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--q) 18%, var(--panel));
+  color: var(--q);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mwait::before {
+  position: absolute;
+  inset: -4px 0;
+  content: "";
+}
+.mwait .num {
+  font-variant-numeric: tabular-nums;
+}
+.psheet-at {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+.psheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: #0008;
+}
+.psheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 80dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--edge);
+  border-radius: 18px 18px 0 0;
+  background: var(--panel);
+  box-shadow: 0 -20px 40px #0006;
+}
+.psheet-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 4px 18px;
+  font-size: 16px;
+}
+.psheet-hd b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.psheet-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.psrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--t1);
+  font-size: 16px;
+  text-align: left;
+  text-decoration: none;
+}
+.psrow:active,
+.psrow[aria-current="page"] {
+  background: var(--row);
+}
+.psrow svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--t4);
+}
+.psrow-nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.psrow small {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--t5);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The view menus, laid in a sheet instead of hanging from a button. */
+.psheet :is(.wpop, .wmenu) {
+  position: static;
+  width: auto;
+  min-width: 0;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.psheet .wmenu > button {
+  min-height: 48px;
+  font-size: 16px;
 }
 .design-screen.phone .bpanel {
   bottom: var(--pbar-h, 0px);
-}
-/* A phone's step counter, at the end of the tabs a swipe walks. */
-.fcount {
-  flex: none;
-  padding-left: 6px;
-  color: var(--t4);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 /* The design follows the finger across, and glides out and in on a step. */
 .design-screen.phone :is(.stagewrap.canvas, .planned-stage) {
@@ -6535,24 +6769,11 @@ html:has(.design-screen) {
   min-width: 0;
   margin: 8px 28px 0;
 }
-.vcap .vgroup {
-  height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--panel);
-}
 .mact {
   display: flex;
   flex: none;
   align-items: center;
   gap: 6px;
-}
-.mact .vlabel .v,
-.mact .vlabel .note {
-  max-width: 96px;
-}
-.mact .vlabel .note {
-  line-height: 14px;
 }
 .mact .ib {
   width: 36px;
@@ -7252,11 +7473,6 @@ html:has(.design-screen) {
     display: inline;
   }
 }
-@media (max-width: 900px) {
-  .mact .vlabel .note {
-    display: none;
-  }
-}
 /* Under a finger the top bar's icons take a 44px tap. */
 @media (pointer: coarse) {
   .mtop .ib {
@@ -7274,10 +7490,6 @@ html:has(.design-screen) {
   .home-more.ib {
     width: 40px;
     height: 40px;
-  }
-  .vbar .btn {
-    min-width: 40px;
-    min-height: 40px;
   }
 
   .qfoot .qsend {
@@ -7298,12 +7510,6 @@ html:has(.design-screen) {
   .vswitch button {
     padding: 4px 8px;
   }
-  /* The narrowest phones: the design's ⋯ menu still archives an idea. */
-  @media (max-width: 380px) {
-    .mend {
-      display: none;
-    }
-  }
   .crumb-far {
     display: none;
   }
@@ -7314,26 +7520,6 @@ html:has(.design-screen) {
   .mbottom {
     width: calc(100% - 16px);
     max-width: none;
-  }
-  .vbar {
-    justify-content: center;
-    width: 100%;
-    gap: 0;
-    padding: 4px;
-  }
-  .vbar .vsep {
-    display: none;
-  }
-  .vbar .ib {
-    width: 40px;
-    height: 40px;
-  }
-  .vlabel {
-    padding: 2px 4px;
-  }
-  .vlabel .v,
-  .vlabel .note {
-    max-width: 84px;
   }
   .btn.vnew,
   .btn.use.on {
@@ -7392,7 +7578,7 @@ html:has(.design-screen) {
   .toast {
     transition-property: opacity;
   }
-  :is(.ib, .btn, .vlabel, .away, .ghost, .hthumb, .qcard .opt, .mini, .chip):active {
+  :is(.ib, .btn, .away, .ghost, .hthumb, .qcard .opt, .mini, .chip):active {
     scale: none;
   }
 }
@@ -7544,13 +7730,6 @@ html:has(.design-screen) {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.mabout {
-  flex: none;
-}
-.mabout[aria-expanded="true"] {
-  background: var(--row);
-  color: var(--t1);
 }
 @media (hover: hover) {
   .crumb-link:hover {

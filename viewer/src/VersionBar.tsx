@@ -1,7 +1,6 @@
-// What acts on the version on stage: New version (ask for one), stepping through
-// the state's versions, putting one in use, and the canvas tools. On a phone they
-// float together as one bar; beside margins they sit in Focus's top bar, the versions
-// behind one menu (VersionMenu).
+// What acts on the version on stage: New version (ask for one), putting one in use, and
+// the canvas tools. A phone has them in its foot (PhoneFoot.tsx); beside margins they sit
+// in Focus's top bar, the versions behind one menu (VersionMenu).
 
 import { createSignal, For, Show } from "solid-js";
 import { colorQuestionPath } from "../../server/colorChoices.ts";
@@ -12,9 +11,8 @@ import { comparable } from "./Compare.tsx";
 import { canDesign } from "./frameActions.ts";
 import { readonly } from "./host.ts";
 import { Icon } from "./icons.tsx";
-import { neighbourStep, sameVersion, stepFor, type VersionRef, type VersionStep } from "./logic.ts";
+import { sameVersion, stepFor, type VersionRef, type VersionStep } from "./logic.ts";
 import { usePopover } from "./popover.ts";
-import { SendButton } from "./SendList.tsx";
 import type { DesignScreenState } from "./state.ts";
 
 // Asks for a new version of the one on stage; the request waits in Send.
@@ -33,64 +31,6 @@ export function NewVersionButton(props: { s: DesignScreenState; item?: boolean }
       <Icon name="plus" />
       <span class="lbl">New version</span>
     </button>
-  );
-}
-
-// The arrows step; the label opens wherever this screen lists the versions.
-export function VersionStepper(props: {
-  s: DesignScreenState;
-  listOpen: boolean;
-  listNames: string;
-  onList: () => void;
-}) {
-  const s = props.s;
-  const step = () => s.stageStep();
-  const name = () => {
-    const at = s.stageLabel();
-    return at ? s.nameOf(at) : "v1";
-  };
-  // What this version is: what prompted it, else the alternative's own note, else
-  // its name when the label doesn't already say it.
-  const note = () =>
-    step()?.prompt ??
-    s.activeAlternative()?.description ??
-    (name() === `v${s.stageLabel()?.version ?? 1}` ? (step()?.alternative ?? "") : "");
-  return (
-    <div class="vgroup">
-      <button
-        type="button"
-        class="ib"
-        aria-label="Previous version"
-        disabled={!neighbourStep(s.listed(), s.onStage(), -1)}
-        onClick={() => s.stepVersion(-1)}
-      >
-        <Icon name="prev" />
-      </button>
-      <button
-        type="button"
-        class="vlabel"
-        classList={{ on: props.listOpen }}
-        aria-expanded={props.listOpen}
-        aria-label={`Version ${name()}${note() ? `, ${note()}` : ""}. Show ${props.listNames}`}
-        onClick={() => props.onList()}
-      >
-        <span class="v num">{name()}</span>
-        <Show when={note()}>
-          <span class="note" title={note()}>
-            {note()}
-          </span>
-        </Show>
-      </button>
-      <button
-        type="button"
-        class="ib"
-        aria-label="Next version"
-        disabled={!neighbourStep(s.listed(), s.onStage(), 1)}
-        onClick={() => s.stepVersion(1)}
-      >
-        <Icon name="next" />
-      </button>
-    </div>
   );
 }
 
@@ -252,33 +192,6 @@ export function CanvasTools(props: {
       </Show>
       <Show when={s.tunable().length}>{tool("tune", "Tune")}</Show>
     </>
-  );
-}
-
-export function VersionBar(props: { s: DesignScreenState; reading?: boolean }) {
-  const s = props.s;
-  return (
-    <div class="vbar" role="toolbar" aria-label="Versions and tools">
-      <Show when={!readonly()}>
-        <NewVersionButton s={s} />
-        <span class="vsep" />
-      </Show>
-      <VersionStepper
-        s={s}
-        listOpen={!!s.panel()}
-        listNames="history and activity"
-        onList={() => s.setPanel(s.panel() ? null : "history")}
-      />
-      {/* A document is read and answered, not put in use, and has no page to try. */}
-      <Show when={!props.reading}>
-        <UseButton s={s} />
-        <span class="vsep" />
-        <div class="tools">
-          <CanvasTools s={s} page />
-        </div>
-        <SendButton s={s} />
-      </Show>
-    </div>
   );
 }
 
