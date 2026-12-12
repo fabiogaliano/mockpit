@@ -459,10 +459,10 @@ function AlternativesLine(props: { s: DesignScreenState }) {
   return (
     <Show when={s.design()?.holdsAlternatives && most() > 1}>
       <p class="alts-line">
-        {`${most()} alternatives · `}
+        {`${most()} alternatives, which can't be picked on a ${s.design()?.kind ?? "screen"} · `}
         <Show when={!readonly()}>
           <button type="button" class="alts-move" onClick={() => void s.moveIntoIdea()}>
-            Move to an idea
+            Move to an idea to choose
           </button>
         </Show>
       </p>

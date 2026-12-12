@@ -241,8 +241,8 @@ Stances reversed knowingly, so nobody restores them by accident:
   gone anyway reads `missing: true` (`readyView`), never replaced. `changed` (another
   version or entry shows, or a state was declared since), `status` (`In design`, `Ready`,
   `Changed`), `builtFrom` and `holdsAlternatives` are derived on every read
-  (`readyFields`); the nudge to move the alternatives into an idea is said once per design
-  (`alternativesNudgeOnce`, the `alternativesNudged:<id>` setting), and the margin's Move into
+  (`readyFields`); the nudge to move the alternatives into an idea is said once per design on a read, and on
+  every publish that adds one (`alternativesNudgeOnce`, the `alternativesNudged:<id>` setting), and the margin's Move into
   an idea (`POST /api/designs/:id/to-idea`, viewer only, `toIdeaFlow`) makes an idea for the
   design, copies every live entry of each over-full state there and archives all but its
   `default` (else the oldest), says so in Activity, and opens the idea. `shipped` reads an older reply's `accepted` rows on a product design as

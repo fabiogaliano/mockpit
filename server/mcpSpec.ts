@@ -20,15 +20,17 @@ const SURFACE_KIND_ENUM = [...SURFACE_KINDS] as [SurfaceKind, ...SurfaceKind[]];
 export const MCP_INSTRUCTIONS =
   "Mockpit shows design work to the user: project > design > state > alternative > version. publish " +
   "each alternative (name states in the user's words; declare parts with data-part); publish again to " +
-  "revise. Publish what varies as alternatives or a choice knob: the user compares and picks without " +
-  "a question. ask only when a choice blocks your next step. Say where to look, then end your turn; " +
+  "revise. Publish what varies as alternatives or a choice knob of an idea (no kind; `for` names its " +
+  "screen): the user compares and picks without a question. A screen or component holds one entry a " +
+  "state, with nothing to pick. ask only when a choice blocks your next step. Say where to look, then end your turn; " +
   "nothing waits. When the user says they sent, call feedback. Writes return feedback too; it is " +
   "delivered once. Fetch guide before html.";
 
 const field = {
   design: "Design slug, title or id",
   state: "State label; omit if single-state",
-  alternative: 'Alternative label; default "default"',
+  alternative:
+    'Alternative label; default "default". Several to pick between go on an idea, never a screen or component',
   variant: "On a variants design, its label instead",
   variants: "Its entries are variants that all ship (screen or component), not alternatives",
   set: "Idea whose entries all ship together; each keeps its own Main per knob",

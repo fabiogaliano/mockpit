@@ -582,8 +582,8 @@ a later draft of that section isn't applied, and the result says so.
 
 A screen or component holds what ships, one entry a state, so nothing on it is chosen:
 its newest version is current, with no Use and nothing in use.
-Alternatives for it belong in an idea; \`read\` says \`holdsAlternatives\` (and a nudge
-says so once) until they leave. Publish an idea for it and \`move\` them there, or, when
+Alternatives for it belong in an idea: on a screen the user can't pick between them.
+\`read\` says \`holdsAlternatives\` until they leave, and every publish that adds one says so. Publish an idea for it and \`move\` them there, or, when
 they all ship, make it a variants design (\`edit <slug> --variants\`), and \`read\` lists
 them as \`variants\`. The user may press Move into an idea instead; a batch's \`messages\`
 say so. Only the user marks it Ready, which says this is the version (a screen's mark

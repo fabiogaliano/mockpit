@@ -241,6 +241,8 @@ mockpit publish --design <slug> [--state s] [--alternative v] --withdraw
                      alternative with no other version goes
   --state <label>    state in the user's words (omit for a single-state design)
   --alternative <name>   alternative label (default "default")
+                     Several to pick between go on an idea (--for <screen>), never on
+                     a screen or component: nothing is picked there
   --variant <name>   on a variants design, the variant's label instead; the wrong one
                      fails, naming the right one
   --variants         its entries are variants that all ship (a component's sizes or

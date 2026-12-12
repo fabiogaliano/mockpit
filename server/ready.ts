@@ -189,12 +189,13 @@ export function alternativesHeld(
   return most > 1 ? most : 0;
 }
 
-export const alternativesNudge = (design: Pick<Design, "title" | "slug">, n: number) =>
-  `${design.title} holds ${n} alternatives; they belong in an idea for it: publish one (\`--for ${design.slug}\`) and \`move\` them there, or the user can press Move into an idea. If they all ship, make it a variants design (\`edit --variants\`). Said once.`;
+export const alternativesNudge = (design: Pick<Design, "title" | "slug" | "kind">, n: number) =>
+  `${design.title} is a ${design.kind} and holds ${n} alternatives, which the user can't pick between there: no Main, no Use. They belong in an idea for it: publish one (\`--for ${design.slug}\`) and \`move\` them there, or the user can press Move to an idea. If they all ship, make it a variants design (\`edit --variants\`).`;
 
 // What a product design says about its mark on every read: the mark, whether it moved,
 // and whether it still holds alternatives. Nothing on an idea. The nudge to move the
-// alternatives out is said once per design, by the server (alternativesNudgeOnce).
+// alternatives out is said once per design on a read, and on every write that adds one,
+// by the server (alternativesNudgeOnce).
 export interface ReadyFields {
   ready?: ReturnType<typeof readyView>;
   changed?: boolean;

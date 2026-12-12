@@ -2700,7 +2700,9 @@ export function createApp({
     // A screen or a component has nothing to choose between: what it holds beyond one
     // entry a state belongs in an idea for it.
     const unbound = isProduct(design) ? null : unboundAlternatives(design, posts, post.state);
-    const held = await alternativesNudgeOnce(design, posts);
+    // The write that adds an alternative there is the moment to say so, every time: said
+    // once per design, an agent that missed it leaves the user frames they can't pick from.
+    const held = await alternativesNudgeOnce(design, posts, extra.status === 201);
     // A part with swaps that no ask sets is a decision nobody was asked; hand over the ask.
     const slots = slotsInSurfaces(post.surfaces);
     const setPaths = new Set(
@@ -4871,11 +4873,16 @@ export function createApp({
 
   // A product design holding alternatives is told to move them to an idea once: a line
   // on every read and write would only be ignored. Recorded per design as a setting.
-  async function alternativesNudgeOnce(design: Design, posts: Post[]): Promise<string | null> {
+  // `again` says it regardless: the publish that just added one.
+  async function alternativesNudgeOnce(
+    design: Design,
+    posts: Post[],
+    again = false,
+  ): Promise<string | null> {
     const held = alternativesHeld(design, posts);
     if (!held) return null;
     const key = `${ALTERNATIVES_NUDGED_SETTING}:${design.id}`;
-    if (await store.getSetting(key)) return null;
+    if (!again && (await store.getSetting(key))) return null;
     await store.setSetting(key, new Date().toISOString());
     return alternativesNudge(design, held);
   }
