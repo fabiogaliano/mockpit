@@ -1,18 +1,18 @@
 {
   "format": 1,
-  "recordedAt": "2026-11-18T12:12:16.142Z",
+  "recordedAt": "2026-12-13T13:20:18.502Z",
   "git": {
-    "commit": "c089a596",
-    "branch": "udr/p6"
+    "commit": "1c8c39a5",
+    "branch": "feat/clearer-focus"
   },
   "machine": {
     "platform": "darwin",
     "arch": "arm64",
     "cpus": 8,
     "cpuModel": "Apple M1 Pro",
-    "nodeVersion": "v26.13.1",
+    "nodeVersion": "v26.15.0",
     "totalMemory": 17179869184,
-    "index": 18238.749609691036
+    "index": 14196.141701628052
   },
   "results": [
     {
@@ -20,15 +20,15 @@
       "name": "sqlite-memory/getPost",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.04068382352941439,
+      "value": 0.0542833999999857,
       "stats": {
-        "iterations": 8670,
-        "samples": 255,
-        "min": 0.037276970588229284,
-        "median": 0.04068382352941439,
-        "p95": 0.046715564705882624,
-        "max": 0.36121323529411764,
-        "opsPerSec": 24579.793963490192
+        "iterations": 5670,
+        "samples": 567,
+        "min": 0.050262500000008,
+        "median": 0.0542833999999857,
+        "p95": 0.1533562399999958,
+        "max": 0.8893916999999874,
+        "opsPerSec": 18421.837983624155
       },
       "note": "SqlStore(:memory:), 144 posts / 96 comments"
     },
@@ -37,15 +37,15 @@
       "name": "sqlite-memory/listPosts(session)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.3213874999999916,
+      "value": 0.3910312499999691,
       "stats": {
-        "iterations": 1200,
-        "samples": 240,
-        "min": 0.30741680000001,
-        "median": 0.3213874999999916,
-        "p95": 0.3840321400000128,
-        "max": 0.5385416000000077,
-        "opsPerSec": 3111.508692777492
+        "iterations": 792,
+        "samples": 396,
+        "min": 0.36695850000000974,
+        "median": 0.3910312499999691,
+        "p95": 1.1395730000000128,
+        "max": 2.9762084999999843,
+        "opsPerSec": 2557.340366019542
       },
       "note": "SqlStore(:memory:), 12 posts in session"
     },
@@ -54,15 +54,15 @@
       "name": "sqlite-memory/listPosts(all)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 3.678625499999953,
+      "value": 4.404958000000079,
       "stats": {
-        "iterations": 106,
-        "samples": 106,
-        "min": 3.4548329999997804,
-        "median": 3.678625499999953,
-        "p95": 4.539812999999981,
-        "max": 4.898083999999926,
-        "opsPerSec": 271.84066440033456
+        "iterations": 85,
+        "samples": 85,
+        "min": 4.143875000000207,
+        "median": 4.404958000000079,
+        "p95": 6.413007800000013,
+        "max": 10.787207999999964,
+        "opsPerSec": 227.01692047914693
       },
       "note": "SqlStore(:memory:), 144 posts / 96 comments"
     },
@@ -71,15 +71,15 @@
       "name": "sqlite-memory/listDesigns",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.6261946666665305,
+      "value": 0.6676526666666783,
       "stats": {
-        "iterations": 627,
-        "samples": 209,
-        "min": 0.6057639999999083,
-        "median": 0.6261946666665305,
-        "p95": 0.7078251333333052,
-        "max": 0.8982359999999971,
-        "opsPerSec": 1596.9474881084118
+        "iterations": 525,
+        "samples": 175,
+        "min": 0.6425693333333887,
+        "median": 0.6676526666666783,
+        "p95": 1.4289944333332627,
+        "max": 2.5314723333334164,
+        "opsPerSec": 1497.7847763158027
       },
       "note": "SqlStore(:memory:), 144 posts / 96 comments"
     },
@@ -88,15 +88,15 @@
       "name": "sqlite-memory/listComments(session)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.032356294871795824,
+      "value": 0.02904167241379206,
       "stats": {
-        "iterations": 11700,
-        "samples": 300,
-        "min": 0.028344025641031178,
-        "median": 0.032356294871795824,
-        "p95": 0.035568207692306675,
-        "max": 0.1672201025641045,
-        "opsPerSec": 30905.88721490714
+        "iterations": 10440,
+        "samples": 360,
+        "min": 0.026393689655174843,
+        "median": 0.02904167241379206,
+        "p95": 0.07281206896552393,
+        "max": 0.6009253103448231,
+        "opsPerSec": 34433.27869524119
       },
       "note": "SqlStore(:memory:), 144 posts / 96 comments"
     },
@@ -105,15 +105,15 @@
       "name": "sqlite-memory/listSessions",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.025453703703701817,
+      "value": 0.028782541666662574,
       "stats": {
-        "iterations": 14742,
-        "samples": 273,
-        "min": 0.02394288888888662,
-        "median": 0.025453703703701817,
-        "p95": 0.028387503703699486,
-        "max": 0.11302701851851722,
-        "opsPerSec": 39287.01345944271
+        "iterations": 12672,
+        "samples": 264,
+        "min": 0.027339395833327746,
+        "median": 0.028782541666662574,
+        "p95": 0.034023531250004645,
+        "max": 0.23041752083332767,
+        "opsPerSec": 34743.283327137564
       },
       "note": "SqlStore(:memory:), 12 sessions"
     },
@@ -122,15 +122,15 @@
       "name": "sqlite-memory/isAssetReferenced(miss)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.000057831439393939116,
+      "value": 0.00008433660985786535,
       "stats": {
-        "iterations": 6732000,
-        "samples": 340,
-        "min": 0.000052969292929295384,
-        "median": 0.000057831439393939116,
-        "p95": 0.00006562911868687397,
-        "max": 0.00019203282828283766,
-        "opsPerSec": 17291632.552808337
+        "iterations": 4242300,
+        "samples": 300,
+        "min": 0.00006842104518777465,
+        "median": 0.00008433660985786535,
+        "p95": 0.0001479101371897494,
+        "max": 0.00042660229120993593,
+        "opsPerSec": 11857246.831302866
       },
       "note": "SqlStore(:memory:), 144 posts / 96 comments"
     },
@@ -139,15 +139,15 @@
       "name": "sqlite-memory/createPost",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.09664549999979499,
+      "value": 0.11779149999983929,
       "stats": {
         "iterations": 40,
         "samples": 40,
-        "min": 0.08175000000028376,
-        "median": 0.09664549999979499,
-        "p95": 0.15979404999998187,
-        "max": 0.339125000000422,
-        "opsPerSec": 10347.093242852707
+        "min": 0.11050000000022919,
+        "median": 0.11779149999983929,
+        "p95": 0.26649614999980714,
+        "max": 0.5821670000000267,
+        "opsPerSec": 8489.576921945678
       },
       "note": "SqlStore(:memory:), 144 posts / 96 comments"
     },
@@ -156,15 +156,15 @@
       "name": "sqlite-memory/updatePost",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.17433299999993324,
+      "value": 0.22672949999991943,
       "stats": {
         "iterations": 40,
         "samples": 40,
-        "min": 0.13241700000025958,
-        "median": 0.17433299999993324,
-        "p95": 0.21271214999990204,
-        "max": 0.2512499999997999,
-        "opsPerSec": 5736.148635085629
+        "min": 0.15750000000025466,
+        "median": 0.22672949999991943,
+        "p95": 0.4303916499997509,
+        "max": 1.2494580000002316,
+        "opsPerSec": 4410.542077675624
       },
       "note": "SqlStore(:memory:), history at cap"
     },
@@ -173,15 +173,15 @@
       "name": "sqlite-memory/createComment",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.03477100000031896,
+      "value": 0.04827100000011342,
       "stats": {
         "iterations": 40,
         "samples": 40,
-        "min": 0.030125000000225555,
-        "median": 0.03477100000031896,
-        "p95": 0.04867675000034514,
-        "max": 0.09945799999968585,
-        "opsPerSec": 28759.598515740898
+        "min": 0.04150000000026921,
+        "median": 0.04827100000011342,
+        "p95": 0.1844139500001801,
+        "max": 0.4757499999996071,
+        "opsPerSec": 20716.372148860606
       },
       "note": "SqlStore(:memory:), 144 posts / 96 comments"
     },
@@ -190,15 +190,15 @@
       "name": "sqlite-file/getPost",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.04398784722222141,
+      "value": 0.05860714285712935,
       "stats": {
-        "iterations": 7848,
-        "samples": 218,
-        "min": 0.04032638888889374,
-        "median": 0.04398784722222141,
-        "p95": 0.05782336250000769,
-        "max": 0.2836782499999926,
-        "opsPerSec": 22733.551722777385
+        "iterations": 5278,
+        "samples": 377,
+        "min": 0.05438099999998615,
+        "median": 0.05860714285712935,
+        "p95": 0.13984287142853385,
+        "max": 1.5473333571428287,
+        "opsPerSec": 17062.766605732148
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -207,15 +207,15 @@
       "name": "sqlite-file/listPosts(session)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.33718340000013997,
+      "value": 0.4088019999999233,
       "stats": {
-        "iterations": 1105,
-        "samples": 221,
-        "min": 0.31717499999995197,
-        "median": 0.33718340000013997,
-        "p95": 0.5098831999999675,
-        "max": 1.1558333999999377,
-        "opsPerSec": 2965.745051504863
+        "iterations": 820,
+        "samples": 205,
+        "min": 0.3833124999998745,
+        "median": 0.4088019999999233,
+        "p95": 1.0570832500000955,
+        "max": 1.6535102499999539,
+        "opsPerSec": 2446.171985460413
       },
       "note": "SqlStore(file), 12 posts in session"
     },
@@ -224,15 +224,15 @@
       "name": "sqlite-file/listPosts(all)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 3.6847289999996065,
+      "value": 4.367000000000189,
       "stats": {
-        "iterations": 106,
-        "samples": 106,
-        "min": 3.452541999999994,
-        "median": 3.6847289999996065,
-        "p95": 4.477917250000246,
-        "max": 6.025290999999925,
-        "opsPerSec": 271.3903790482575
+        "iterations": 85,
+        "samples": 85,
+        "min": 4.186832999999751,
+        "median": 4.367000000000189,
+        "p95": 7.135783799999807,
+        "max": 8.50079099999948,
+        "opsPerSec": 228.99015342339288
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -241,15 +241,15 @@
       "name": "sqlite-file/listDesigns",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.6336806666666537,
+      "value": 0.668062500000057,
       "stats": {
-        "iterations": 612,
-        "samples": 204,
-        "min": 0.6098056666666404,
-        "median": 0.6336806666666537,
-        "p95": 0.8263271166667133,
-        "max": 0.9875276666668166,
-        "opsPerSec": 1578.0819150760801
+        "iterations": 546,
+        "samples": 182,
+        "min": 0.644777666666414,
+        "median": 0.668062500000057,
+        "p95": 1.1139917833331154,
+        "max": 2.595305666666718,
+        "opsPerSec": 1496.865936944395
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -258,15 +258,15 @@
       "name": "sqlite-file/listComments(session)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.034273670454540064,
+      "value": 0.029668478260863714,
       "stats": {
-        "iterations": 10824,
-        "samples": 246,
-        "min": 0.030477272727280666,
-        "median": 0.034273670454540064,
-        "p95": 0.03997490340908495,
-        "max": 0.19885038636363622,
-        "opsPerSec": 29176.91588726631
+        "iterations": 11638,
+        "samples": 253,
+        "min": 0.028601456521735836,
+        "median": 0.029668478260863714,
+        "p95": 0.04351504347826488,
+        "max": 0.2606349565217383,
+        "opsPerSec": 33705.80692435177
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -275,15 +275,15 @@
       "name": "sqlite-file/listSessions",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.027116964912270385,
+      "value": 0.03083792000000358,
       "stats": {
-        "iterations": 13737,
-        "samples": 241,
-        "min": 0.025341385964917175,
-        "median": 0.027116964912270385,
-        "p95": 0.0309312807017513,
-        "max": 0.12723173684210914,
-        "opsPerSec": 36877.28339934908
+        "iterations": 8100,
+        "samples": 162,
+        "min": 0.02947415999999066,
+        "median": 0.03083792000000358,
+        "p95": 0.16350916700000617,
+        "max": 0.3403816800000095,
+        "opsPerSec": 32427.60860654298
       },
       "note": "SqlStore(file), 12 sessions"
     },
@@ -292,15 +292,15 @@
       "name": "sqlite-file/isAssetReferenced(miss)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.00006648378435968748,
+      "value": 0.0000871387798787161,
       "stats": {
-        "iterations": 5960110,
-        "samples": 254,
-        "min": 0.00005347679522697088,
-        "median": 0.00006648378435968748,
-        "p95": 0.0000737052759429164,
-        "max": 0.00012063353931386479,
-        "opsPerSec": 15041261.709619995
+        "iterations": 3716778,
+        "samples": 221,
+        "min": 0.0000709507670352808,
+        "median": 0.0000871387798787161,
+        "p95": 0.00019554197883221182,
+        "max": 0.0005885063622309453,
+        "opsPerSec": 11475946.775842486
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -309,15 +309,15 @@
       "name": "sqlite-file/createPost",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.16533299999991868,
+      "value": 0.21079199999985576,
       "stats": {
         "iterations": 40,
         "samples": 40,
-        "min": 0.14287500000045839,
-        "median": 0.16533299999991868,
-        "p95": 0.3424586500002072,
-        "max": 13.54424999999992,
-        "opsPerSec": 6048.399291130578
+        "min": 0.18237500000032014,
+        "median": 0.21079199999985576,
+        "p95": 0.4705348000003133,
+        "max": 7.1070419999996375,
+        "opsPerSec": 4744.013055527175
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -326,15 +326,15 @@
       "name": "sqlite-file/updatePost",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.28272900000001755,
+      "value": 0.3347505000001547,
       "stats": {
         "iterations": 40,
         "samples": 40,
-        "min": 0.1922500000000582,
-        "median": 0.28272900000001755,
-        "p95": 0.5238729000002421,
-        "max": 0.581583000000137,
-        "opsPerSec": 3536.9558835490448
+        "min": 0.23683399999936228,
+        "median": 0.3347505000001547,
+        "p95": 1.1350555999991683,
+        "max": 1.3617910000002666,
+        "opsPerSec": 2987.2994961905592
       },
       "note": "SqlStore(file), history at cap"
     },
@@ -343,15 +343,15 @@
       "name": "sqlite-file/createComment",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.06291650000002846,
+      "value": 0.08725000000004002,
       "stats": {
         "iterations": 40,
         "samples": 40,
-        "min": 0.06054200000016863,
-        "median": 0.06291650000002846,
-        "p95": 0.07048095000054672,
-        "max": 0.13670799999999872,
-        "opsPerSec": 15894.081838620197
+        "min": 0.08170900000004622,
+        "median": 0.08725000000004002,
+        "p95": 0.17491104999990056,
+        "max": 0.49508399999922403,
+        "opsPerSec": 11461.318051570674
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -360,15 +360,15 @@
       "name": "sqlite-file/cold open + first read",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.2679580000003625,
+      "value": 1.6107090000004973,
       "stats": {
-        "iterations": 223,
-        "samples": 223,
-        "min": 1.209541999999601,
-        "median": 1.2679580000003625,
-        "p95": 1.6265625000004547,
-        "max": 3.6083749999997963,
-        "opsPerSec": 788.6696562502182
+        "iterations": 133,
+        "samples": 133,
+        "min": 1.4921669999994265,
+        "median": 1.6107090000004973,
+        "p95": 4.839125000000233,
+        "max": 13.151541999999608,
+        "opsPerSec": 620.8446094233603
       },
       "note": "SqlStore(file), 144 posts / 96 comments"
     },
@@ -377,15 +377,15 @@
       "name": "sqlite-memory/createPost @ 50 posts",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.08106249999991633,
+      "value": 0.14141650000010486,
       "stats": {
         "iterations": 20,
         "samples": 20,
-        "min": 0.07595899999978428,
-        "median": 0.08106249999991633,
-        "p95": 0.09253160000084792,
-        "max": 0.12558400000034453,
-        "opsPerSec": 12336.160370097545
+        "min": 0.11474999999973079,
+        "median": 0.14141650000010486,
+        "p95": 0.522162499999604,
+        "max": 0.6392499999992651,
+        "opsPerSec": 7071.310632063857
       },
       "note": "SqlStore(:memory:), workspace already holds 50 posts"
     },
@@ -394,15 +394,15 @@
       "name": "sqlite-memory/createPost @ 200 posts",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.08408349999990605,
+      "value": 0.15145849999998973,
       "stats": {
         "iterations": 20,
         "samples": 20,
-        "min": 0.07724999999936699,
-        "median": 0.08408349999990605,
-        "p95": 0.08907055000026957,
-        "max": 0.09120900000016263,
-        "opsPerSec": 11892.939756326952
+        "min": 0.12383299999964947,
+        "median": 0.15145849999998973,
+        "p95": 0.5418607500001145,
+        "max": 0.5740420000001905,
+        "opsPerSec": 6602.468663033556
       },
       "note": "SqlStore(:memory:), workspace already holds 200 posts"
     },
@@ -411,15 +411,15 @@
       "name": "sqlite-memory/createPost @ 500 posts",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.0866875000001528,
+      "value": 0.1421874999996362,
       "stats": {
         "iterations": 20,
         "samples": 20,
-        "min": 0.08087499999965075,
-        "median": 0.0866875000001528,
-        "p95": 0.09811489999988227,
-        "max": 0.11612499999955617,
-        "opsPerSec": 11535.688536389183
+        "min": 0.11491699999987759,
+        "median": 0.1421874999996362,
+        "p95": 0.7213520999998765,
+        "max": 0.8657919999996011,
+        "opsPerSec": 7032.967032985028
       },
       "note": "SqlStore(:memory:), workspace already holds 500 posts"
     },
@@ -428,15 +428,15 @@
       "name": "sqlite-file/createPost @ 50 posts",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.49370800000042436,
+      "value": 1.2790414999994937,
       "stats": {
         "iterations": 20,
         "samples": 20,
-        "min": 0.30066700000043056,
-        "median": 0.49370800000042436,
-        "p95": 0.8774600999997815,
-        "max": 2.7181250000003274,
-        "opsPerSec": 2025.4887504337391
+        "min": 0.5701669999998558,
+        "median": 1.2790414999994937,
+        "p95": 1.9741666500002795,
+        "max": 2.0485829999997804,
+        "opsPerSec": 781.8354603821657
       },
       "note": "SqlStore(file), workspace already holds 50 posts"
     },
@@ -445,15 +445,15 @@
       "name": "sqlite-file/createPost @ 200 posts",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.15550000000030195,
+      "value": 0.24099950000072567,
       "stats": {
         "iterations": 20,
         "samples": 20,
-        "min": 0.13279099999999744,
-        "median": 0.15550000000030195,
-        "p95": 0.1799172999993971,
-        "max": 0.20049999999991996,
-        "opsPerSec": 6430.868167190085
+        "min": 0.19608299999890733,
+        "median": 0.24099950000072567,
+        "p95": 0.28811605000009877,
+        "max": 0.29666699999870616,
+        "opsPerSec": 4149.386202033568
       },
       "note": "SqlStore(file), workspace already holds 200 posts"
     },
@@ -462,15 +462,15 @@
       "name": "sqlite-file/createPost @ 500 posts",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.16291649999948277,
+      "value": 0.21595799999977316,
       "stats": {
         "iterations": 20,
         "samples": 20,
-        "min": 0.12987500000053842,
-        "median": 0.16291649999948277,
-        "p95": 0.2439184500005015,
-        "max": 0.5780420000000959,
-        "opsPerSec": 6138.113696299483
+        "min": 0.18395800000143936,
+        "median": 0.21595799999977316,
+        "p95": 0.26719020000000454,
+        "max": 0.2739579999997659,
+        "opsPerSec": 4630.530010469862
       },
       "note": "SqlStore(file), workspace already holds 500 posts"
     },
@@ -487,7 +487,7 @@
       "name": "sqlite-memory/heap for listPosts(all) result",
       "kind": "memory",
       "unit": "bytes",
-      "value": 2354096,
+      "value": 2357248,
       "note": "SqlStore(:memory:), 12×25 posts, 300 materialized"
     },
     {
@@ -495,7 +495,7 @@
       "name": "sqlite-file/heap for loaded workspace",
       "kind": "memory",
       "unit": "bytes",
-      "value": 24312,
+      "value": 23984,
       "note": "SqlStore(file), 12×25 posts"
     },
     {
@@ -503,7 +503,7 @@
       "name": "sqlite-file/heap for listPosts(all) result",
       "kind": "memory",
       "unit": "bytes",
-      "value": 2351856,
+      "value": 2361872,
       "note": "SqlStore(file), 12×25 posts, 300 materialized"
     },
     {
@@ -532,7 +532,7 @@
       "name": "shiki cold init (first code render)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 82.24083399999836,
+      "value": 112.71862499999952,
       "note": "one-time per process; loads every registry theme",
       "tolerance": 2
     },
@@ -541,7 +541,7 @@
       "name": "shiki resident heap after warmup",
       "kind": "memory",
       "unit": "bytes",
-      "value": 2734520,
+      "value": 2699272,
       "note": "themes + grammars, per process"
     },
     {
@@ -549,15 +549,15 @@
       "name": "markdown/small",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.3053915999997116,
+      "value": 0.39962500000001455,
       "stats": {
-        "iterations": 1225,
-        "samples": 245,
-        "min": 0.28017499999987194,
-        "median": 0.3053915999997116,
-        "p95": 0.4565983600002073,
-        "max": 0.5460584000000381,
-        "opsPerSec": 3274.4843014704543
+        "iterations": 933,
+        "samples": 311,
+        "min": 0.37627766666628304,
+        "median": 0.39962500000001455,
+        "p95": 0.5787568333335003,
+        "max": 1.5653333333333042,
+        "opsPerSec": 2502.3459493274036
       },
       "note": "1760 B source"
     },
@@ -573,15 +573,15 @@
       "name": "markdown/large",
       "kind": "time",
       "unit": "ms/op",
-      "value": 6.002082999999402,
+      "value": 7.639541499999723,
       "stats": {
-        "iterations": 64,
-        "samples": 64,
-        "min": 5.402667000000292,
-        "median": 6.002082999999402,
-        "p95": 7.448181300000397,
-        "max": 10.181749999999738,
-        "opsPerSec": 166.60882563604994
+        "iterations": 48,
+        "samples": 48,
+        "min": 7.2262919999993755,
+        "median": 7.639541499999723,
+        "p95": 9.971216900000488,
+        "max": 28.698875000000044,
+        "opsPerSec": 130.89790794382571
       },
       "note": "34621 B source"
     },
@@ -597,15 +597,15 @@
       "name": "code/small",
       "kind": "time",
       "unit": "ms/op",
-      "value": 3.865625000000364,
+      "value": 19.725271500001327,
       "stats": {
-        "iterations": 101,
-        "samples": 101,
-        "min": 3.689582999999402,
-        "median": 3.865625000000364,
-        "p95": 4.593832999998995,
-        "max": 5.503334000000905,
-        "opsPerSec": 258.6903799514712
+        "iterations": 16,
+        "samples": 16,
+        "min": 13.285665999999765,
+        "median": 19.725271500001327,
+        "p95": 52.283291999999165,
+        "max": 89.81666699999914,
+        "opsPerSec": 50.6963871194337
       },
       "note": "48 lines"
     },
@@ -621,15 +621,15 @@
       "name": "code/large",
       "kind": "time",
       "unit": "ms/op",
-      "value": 113.45479199999863,
+      "value": 170.714833,
       "stats": {
         "iterations": 15,
         "samples": 15,
-        "min": 110.80500000000029,
-        "median": 113.45479199999863,
-        "p95": 131.4902123,
-        "max": 131.8334160000013,
-        "opsPerSec": 8.814083410421413
+        "min": 146.06054100000074,
+        "median": 170.714833,
+        "p95": 205.3097919000003,
+        "max": 224.63999999999942,
+        "opsPerSec": 5.857721806751262
       },
       "note": "1402 lines"
     },
@@ -645,15 +645,15 @@
       "name": "terminal/small",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.043532728571439555,
+      "value": 0.05768911538465405,
       "stats": {
-        "iterations": 8960,
-        "samples": 256,
-        "min": 0.041429771428582694,
-        "median": 0.043532728571439555,
-        "p95": 0.05025387857146727,
-        "max": 0.05724762857145314,
-        "opsPerSec": 22971.22263675584
+        "iterations": 6526,
+        "samples": 251,
+        "min": 0.05613461538464785,
+        "median": 0.05768911538465405,
+        "p95": 0.07035498076923502,
+        "max": 0.3118894230769561,
+        "opsPerSec": 17334.292497506576
       },
       "note": "30 lines with SGR codes"
     },
@@ -669,15 +669,15 @@
       "name": "terminal/large",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.9241045000007944,
+      "value": 2.6500410000007832,
       "stats": {
-        "iterations": 196,
-        "samples": 196,
-        "min": 1.8379580000000715,
-        "median": 1.9241045000007944,
-        "p95": 2.4628962500000853,
-        "max": 3.605874999999287,
-        "opsPerSec": 519.7222915904969
+        "iterations": 139,
+        "samples": 139,
+        "min": 2.5235410000004777,
+        "median": 2.6500410000007832,
+        "p95": 4.025241300000925,
+        "max": 4.968041000000085,
+        "opsPerSec": 377.3526522796079
       },
       "note": "1500 lines with SGR codes"
     },
@@ -693,15 +693,15 @@
       "name": "diff/small",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.1097910000007687,
+      "value": 1.298666000000594,
       "stats": {
-        "iterations": 242,
-        "samples": 242,
-        "min": 0.9463329999998678,
-        "median": 1.1097910000007687,
-        "p95": 1.7773672999999688,
-        "max": 5.275166999999783,
-        "opsPerSec": 901.0705619340105
+        "iterations": 215,
+        "samples": 215,
+        "min": 1.2075409999997646,
+        "median": 1.298666000000594,
+        "p95": 1.7891215000001466,
+        "max": 2.5499999999992724,
+        "opsPerSec": 770.0209291685026
       },
       "note": "368 B patch"
     },
@@ -717,15 +717,15 @@
       "name": "diff/large",
       "kind": "time",
       "unit": "ms/op",
-      "value": 47.50249999999869,
+      "value": 65.04591699999946,
       "stats": {
         "iterations": 7,
         "samples": 7,
-        "min": 46.09791699999914,
-        "median": 47.50249999999869,
-        "p95": 54.28267050000067,
-        "max": 56.73820800000067,
-        "opsPerSec": 21.051523604021423
+        "min": 58.80158300000039,
+        "median": 65.04591699999946,
+        "p95": 71.37137059999914,
+        "max": 72.77070800000001,
+        "opsPerSec": 15.373755127474155
       },
       "note": "13086 B patch"
     },
@@ -741,15 +741,15 @@
       "name": "html/small page wrap",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.011804475409835355,
+      "value": 0.015554303370765738,
       "stats": {
-        "iterations": 31476,
-        "samples": 258,
-        "min": 0.011162909836069749,
-        "median": 0.011804475409835355,
-        "p95": 0.016840010245913035,
-        "max": 0.03232137704918521,
-        "opsPerSec": 84713.63320108333
+        "iterations": 25187,
+        "samples": 283,
+        "min": 0.015285112359552851,
+        "median": 0.015554303370765738,
+        "p95": 0.017993910112358555,
+        "max": 0.020033707865162325,
+        "opsPerSec": 64290.889547615276
       },
       "note": "784 B source"
     },
@@ -758,22 +758,22 @@
       "name": "html/small document",
       "kind": "bytes",
       "unit": "bytes",
-      "value": 25684
+      "value": 26059
     },
     {
       "suite": "render",
       "name": "html/large page wrap",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.3848438749998877,
+      "value": 0.5249514999995881,
       "stats": {
-        "iterations": 1008,
-        "samples": 252,
-        "min": 0.37157299999989846,
-        "median": 0.3848438749998877,
-        "p95": 0.4372608624999202,
-        "max": 0.8170625000002474,
-        "opsPerSec": 2598.4563220612304
+        "iterations": 744,
+        "samples": 248,
+        "min": 0.5116390000002866,
+        "median": 0.5249514999995881,
+        "p95": 0.6031536166664713,
+        "max": 0.6913609999998395,
+        "opsPerSec": 1904.937884739418
       },
       "note": "37049 B source"
     },
@@ -782,22 +782,22 @@
       "name": "html/large document",
       "kind": "bytes",
       "unit": "bytes",
-      "value": 61949
+      "value": 62324
     },
     {
       "suite": "render",
       "name": "mermaid/small page wrap",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.0032308670694855077,
+      "value": 0.00434037111111037,
       "stats": {
-        "iterations": 117836,
-        "samples": 356,
-        "min": 0.003085096676739538,
-        "median": 0.0032308670694855077,
-        "p95": 0.004117824018124742,
-        "max": 0.01060209063443753,
-        "opsPerSec": 309514.43637055694
+        "iterations": 89550,
+        "samples": 199,
+        "min": 0.004221573333327089,
+        "median": 0.00434037111111037,
+        "p95": 0.004938193777780624,
+        "max": 0.006744073333328641,
+        "opsPerSec": 230395.0455849791
       },
       "note": "250 B source"
     },
@@ -806,22 +806,22 @@
       "name": "mermaid/small document",
       "kind": "bytes",
       "unit": "bytes",
-      "value": 12933
+      "value": 12945
     },
     {
       "suite": "render",
       "name": "mermaid/large page wrap",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.006578100502516445,
+      "value": 0.008702040268463256,
       "stats": {
-        "iterations": 59899,
-        "samples": 301,
-        "min": 0.006371442211051334,
-        "median": 0.006578100502516445,
-        "p95": 0.007423577889445122,
-        "max": 0.008030989949749262,
-        "opsPerSec": 152019.5685087893
+        "iterations": 45296,
+        "samples": 304,
+        "min": 0.008601510067111554,
+        "median": 0.008702040268463256,
+        "p95": 0.010028493624150425,
+        "max": 0.011202181208056034,
+        "opsPerSec": 114915.57946750295
       },
       "note": "3819 B source"
     },
@@ -830,22 +830,22 @@
       "name": "mermaid/large document",
       "kind": "bytes",
       "unit": "bytes",
-      "value": 16872
+      "value": 16884
     },
     {
       "suite": "render",
       "name": "theme switch re-render (10 mixed surfaces)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 12.0087295000003,
+      "value": 15.159937999998874,
       "stats": {
-        "iterations": 24,
-        "samples": 24,
-        "min": 10.992667000000438,
-        "median": 12.0087295000003,
-        "p95": 16.788221500000322,
-        "max": 21.89758299999994,
-        "opsPerSec": 83.27275587313171
+        "iterations": 20,
+        "samples": 20,
+        "min": 14.436832999999751,
+        "median": 15.159937999998874,
+        "p95": 16.97851429999919,
+        "max": 18.672958999999537,
+        "opsPerSec": 65.96333045689727
       },
       "note": "burst cost when the workspace theme changes"
     },
@@ -854,15 +854,15 @@
       "name": "typical: GET /api/sessions",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.06345833333329037,
+      "value": 0.07579166666740396,
       "stats": {
-        "iterations": 5691,
-        "samples": 271,
-        "min": 0.05919842857145427,
-        "median": 0.06345833333329037,
-        "p95": 0.09259323809523526,
-        "max": 0.3530853333334865,
-        "opsPerSec": 15758.371634941725
+        "iterations": 4371,
+        "samples": 1457,
+        "min": 0.07201400000000528,
+        "median": 0.07579166666740396,
+        "p95": 0.12491673333352087,
+        "max": 3.2731666666659294,
+        "opsPerSec": 13194.06267166934
       },
       "note": "144 posts / 96 comments"
     },
@@ -879,15 +879,15 @@
       "name": "typical: GET /api/designs",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.8473750000011933,
+      "value": 2.1916669999991427,
       "stats": {
-        "iterations": 211,
-        "samples": 211,
-        "min": 1.6485830000019632,
-        "median": 1.8473750000011933,
-        "p95": 2.4576880000004167,
-        "max": 3.926666999999725,
-        "opsPerSec": 541.3086135729638
+        "iterations": 163,
+        "samples": 163,
+        "min": 1.850916999999754,
+        "median": 2.1916669999991427,
+        "p95": 4.040037499999745,
+        "max": 8.572833000001992,
+        "opsPerSec": 456.2736948634948
       },
       "note": "144 posts / 96 comments"
     },
@@ -904,15 +904,15 @@
       "name": "typical: GET /api/designs/:id",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.092916999999943,
+      "value": 1.25597899999957,
       "stats": {
-        "iterations": 350,
-        "samples": 350,
-        "min": 1.0344159999986005,
-        "median": 1.092916999999943,
-        "p95": 1.3060142500013172,
-        "max": 2.3036670000001322,
-        "opsPerSec": 914.9825650072714
+        "iterations": 186,
+        "samples": 186,
+        "min": 1.1364589999975578,
+        "median": 1.25597899999957,
+        "p95": 4.272697999998854,
+        "max": 28.757708999997703,
+        "opsPerSec": 796.1916560709552
       },
       "note": "144 posts / 96 comments"
     },
@@ -921,7 +921,7 @@
       "name": "typical: GET /api/designs/:id bytes",
       "kind": "bytes",
       "unit": "bytes",
-      "value": 1651,
+      "value": 1709,
       "note": "144 posts / 96 comments"
     },
     {
@@ -929,15 +929,15 @@
       "name": "typical: GET /api/comments?session",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.08242323684211633,
+      "value": 0.08366908823529015,
       "stats": {
-        "iterations": 4408,
-        "samples": 232,
-        "min": 0.07514252631575034,
-        "median": 0.08242323684211633,
-        "p95": 0.09898344473687373,
-        "max": 0.4413815789473454,
-        "opsPerSec": 12132.500958625584
+        "iterations": 4284,
+        "samples": 252,
+        "min": 0.0769975882353987,
+        "median": 0.08366908823529015,
+        "p95": 0.1261684000000324,
+        "max": 0.5481592941177951,
+        "opsPerSec": 11951.84531218804
       },
       "note": "144 posts / 96 comments"
     },
@@ -954,15 +954,15 @@
       "name": "heavy: GET /api/sessions",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.1358785000000656,
+      "value": 0.16255212500027483,
       "stats": {
-        "iterations": 2808,
-        "samples": 234,
-        "min": 0.12829166666688252,
-        "median": 0.1358785000000656,
-        "p95": 0.1698458791667538,
-        "max": 0.32907291666682187,
-        "opsPerSec": 7359.516038221774
+        "iterations": 2312,
+        "samples": 289,
+        "min": 0.15594800000008036,
+        "median": 0.16255212500027483,
+        "p95": 0.20174472499984403,
+        "max": 0.5506302500002676,
+        "opsPerSec": 6151.872822322743
       },
       "note": "900 posts / 600 comments"
     },
@@ -979,15 +979,15 @@
       "name": "heavy: GET /api/designs",
       "kind": "time",
       "unit": "ms/op",
-      "value": 13.508625000000393,
+      "value": 15.34100000000035,
       "stats": {
-        "iterations": 30,
-        "samples": 30,
-        "min": 12.75287500000195,
-        "median": 13.508625000000393,
-        "p95": 14.660695350000967,
-        "max": 16.34875000000102,
-        "opsPerSec": 74.02677918736887
+        "iterations": 26,
+        "samples": 26,
+        "min": 14.002583000001323,
+        "median": 15.34100000000035,
+        "p95": 18.339687499998945,
+        "max": 21.78979199999958,
+        "opsPerSec": 65.1847989048939
       },
       "note": "900 posts / 600 comments"
     },
@@ -1004,15 +1004,15 @@
       "name": "heavy: GET /api/designs/:id",
       "kind": "time",
       "unit": "ms/op",
-      "value": 6.460624999999709,
+      "value": 7.175083000000086,
       "stats": {
-        "iterations": 61,
-        "samples": 61,
-        "min": 6.115249999998923,
-        "median": 6.460624999999709,
-        "p95": 7.0946250000015425,
-        "max": 7.909666999999899,
-        "opsPerSec": 154.78378639838175
+        "iterations": 48,
+        "samples": 48,
+        "min": 6.54870899999878,
+        "median": 7.175083000000086,
+        "p95": 14.26829199999938,
+        "max": 18.837666999999783,
+        "opsPerSec": 139.37121006126173
       },
       "note": "900 posts / 600 comments"
     },
@@ -1021,7 +1021,7 @@
       "name": "heavy: GET /api/designs/:id bytes",
       "kind": "bytes",
       "unit": "bytes",
-      "value": 1690,
+      "value": 1748,
       "note": "900 posts / 600 comments"
     },
     {
@@ -1029,15 +1029,15 @@
       "name": "heavy: GET /api/comments?session",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.11094346428568055,
+      "value": 0.11400961538479001,
       "stats": {
-        "iterations": 3332,
-        "samples": 238,
-        "min": 0.10282435714283825,
-        "median": 0.11094346428568055,
-        "p95": 0.13884477142867407,
-        "max": 0.333586357142849,
-        "opsPerSec": 9013.599912699587
+        "iterations": 3107,
+        "samples": 239,
+        "min": 0.1081089999998557,
+        "median": 0.11400961538479001,
+        "p95": 0.2217336999999062,
+        "max": 0.4979038461539088,
+        "opsPerSec": 8771.190014324087
       },
       "note": "900 posts / 600 comments"
     },
@@ -1054,15 +1054,15 @@
       "name": "POST /api/designs (publish)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.8308335000001534,
+      "value": 2.527958000000581,
       "stats": {
-        "iterations": 200,
-        "samples": 200,
-        "min": 1.5966670000016165,
-        "median": 1.8308335000001534,
-        "p95": 2.5337455000009848,
-        "max": 5.245125000001281,
-        "opsPerSec": 546.1993130450782
+        "iterations": 144,
+        "samples": 144,
+        "min": 2.1538330000003043,
+        "median": 2.527958000000581,
+        "p95": 4.335258899998912,
+        "max": 11.653582999999344,
+        "opsPerSec": 395.5761923258892
       },
       "note": "144 posts"
     },
@@ -1071,15 +1071,15 @@
       "name": "POST /api/designs/:id/revise",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.023887230158733373,
+      "value": 0.030803627659553696,
       "stats": {
-        "iterations": 14490,
-        "samples": 230,
-        "min": 0.020701047619074833,
-        "median": 0.023887230158733373,
-        "p95": 0.048621922222244165,
-        "max": 0.09307207936511813,
-        "opsPerSec": 41863.37190854217
+        "iterations": 10434,
+        "samples": 222,
+        "min": 0.02861612765960633,
+        "median": 0.030803627659553696,
+        "p95": 0.08342557659575789,
+        "max": 0.21158244680849206,
+        "opsPerSec": 32463.70885442941
       },
       "note": "144 posts"
     },
@@ -1088,15 +1088,15 @@
       "name": "POST /api/comments",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.017345703296706524,
+      "value": 0.02312309090898039,
       "stats": {
-        "iterations": 19565,
-        "samples": 215,
-        "min": 0.01556089010989456,
-        "median": 0.017345703296706524,
-        "p95": 0.03884043406594301,
-        "max": 0.06537683516484781,
-        "opsPerSec": 57651.16483860719
+        "iterations": 13002,
+        "samples": 591,
+        "min": 0.021333363636420636,
+        "median": 0.02312309090898039,
+        "p95": 0.0585729090909643,
+        "max": 0.40769318181810377,
+        "opsPerSec": 43246.81349635774
       },
       "note": "144 posts"
     },
@@ -1105,15 +1105,15 @@
       "name": "GET /s/:id html (cache hit)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.027337346153847017,
+      "value": 0.03498010000002978,
       "stats": {
-        "iterations": 13988,
-        "samples": 269,
-        "min": 0.02351280769233619,
-        "median": 0.027337346153847017,
-        "p95": 0.040288780769249286,
-        "max": 0.05295273076927305,
-        "opsPerSec": 36579.995525984006
+        "iterations": 8280,
+        "samples": 184,
+        "min": 0.03000833333337343,
+        "median": 0.03498010000002978,
+        "p95": 0.08956361222219127,
+        "max": 0.3737416666666427,
+        "opsPerSec": 28587.682711002788
       },
       "note": "render-cache hit"
     },
@@ -1122,22 +1122,22 @@
       "name": "GET /s/:id html bytes",
       "kind": "bytes",
       "unit": "bytes",
-      "value": 25669
+      "value": 26044
     },
     {
       "suite": "api",
       "name": "GET /s/:id markdown (cache hit)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.020535280000015824,
+      "value": 0.02734798148143185,
       "stats": {
-        "iterations": 18600,
-        "samples": 248,
-        "min": 0.018355560000006033,
-        "median": 0.020535280000015824,
-        "p95": 0.028384416666694345,
-        "max": 0.03234277333331799,
-        "opsPerSec": 48696.68200283753
+        "iterations": 11286,
+        "samples": 209,
+        "min": 0.023838722222232416,
+        "median": 0.02734798148143185,
+        "p95": 0.06813348888886307,
+        "max": 0.1902114259259246,
+        "opsPerSec": 36565.76997022463
       },
       "note": "render-cache hit"
     },
@@ -1153,15 +1153,15 @@
       "name": "GET /s/:id code (cache hit)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.031043478260867036,
+      "value": 0.04045505263160234,
       "stats": {
-        "iterations": 12374,
-        "samples": 269,
-        "min": 0.02688043478258845,
-        "median": 0.031043478260867036,
-        "p95": 0.0422210130434668,
-        "max": 0.05207065217394341,
-        "opsPerSec": 32212.88515406425
+        "iterations": 8094,
+        "samples": 213,
+        "min": 0.035072368420993656,
+        "median": 0.04045505263160234,
+        "p95": 0.10100416315789945,
+        "max": 0.30900547368420167,
+        "opsPerSec": 24718.79122507502
       },
       "note": "render-cache hit"
     },
@@ -1177,15 +1177,15 @@
       "name": "GET /s/:id diff (cache hit)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.054974757575771284,
+      "value": 0.0682777619048942,
       "stats": {
-        "iterations": 7128,
-        "samples": 216,
-        "min": 0.0449204545454422,
-        "median": 0.054974757575771284,
-        "p95": 0.0656726666666421,
-        "max": 0.07072978787872478,
-        "opsPerSec": 18190.1666164095
+        "iterations": 5229,
+        "samples": 249,
+        "min": 0.055634904761800066,
+        "median": 0.0682777619048942,
+        "p95": 0.1109714380951551,
+        "max": 0.21768452380967487,
+        "opsPerSec": 14646.057107040577
       },
       "note": "render-cache hit"
     },
@@ -1201,15 +1201,15 @@
       "name": "GET /s/:id terminal (cache hit)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.021235128571476837,
+      "value": 0.028100140350847812,
       "stats": {
-        "iterations": 17850,
-        "samples": 255,
-        "min": 0.01884227142857396,
-        "median": 0.021235128571476837,
-        "p95": 0.029686725714283446,
-        "max": 0.045213700000022075,
-        "opsPerSec": 47091.77986062239
+        "iterations": 12483,
+        "samples": 219,
+        "min": 0.024546052631577414,
+        "median": 0.028100140350847812,
+        "p95": 0.051520029824563315,
+        "max": 0.08163961403503588,
+        "opsPerSec": 35587.01086593786
       },
       "note": "render-cache hit"
     },
@@ -1225,15 +1225,15 @@
       "name": "GET /s/:id html (cache miss)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.14098749999975552,
+      "value": 0.1997447500002636,
       "stats": {
-        "iterations": 1570,
-        "samples": 157,
-        "min": 0.13022089999976744,
-        "median": 0.14098749999975552,
-        "p95": 0.4764358599997644,
-        "max": 1.0184958999998344,
-        "opsPerSec": 7092.82737832598
+        "iterations": 712,
+        "samples": 89,
+        "min": 0.18001037499971062,
+        "median": 0.1997447500002636,
+        "p95": 1.3110155750000552,
+        "max": 4.0896615000001475,
+        "opsPerSec": 5006.389404470858
       },
       "note": "forced re-render"
     },
@@ -1242,15 +1242,15 @@
       "name": "GET /s/:id markdown (cache miss)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.43327799999921507,
+      "value": 0.7744165000021894,
       "stats": {
-        "iterations": 567,
-        "samples": 189,
-        "min": 0.3884306666671667,
-        "median": 0.43327799999921507,
-        "p95": 1.144550066666852,
-        "max": 1.898347333333125,
-        "opsPerSec": 2307.9870198851813
+        "iterations": 284,
+        "samples": 284,
+        "min": 0.5851249999977881,
+        "median": 0.7744165000021894,
+        "p95": 2.754315149999818,
+        "max": 5.666541999999026,
+        "opsPerSec": 1291.2948006623992
       },
       "note": "forced re-render"
     },
@@ -1259,15 +1259,15 @@
       "name": "GET /s/:id code (cache miss)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 4.273415999999997,
+      "value": 7.062104000000545,
       "stats": {
-        "iterations": 67,
-        "samples": 67,
-        "min": 3.847249999998894,
-        "median": 4.273415999999997,
-        "p95": 5.812829300000157,
-        "max": 6.953083999997034,
-        "opsPerSec": 234.00483360384305
+        "iterations": 30,
+        "samples": 30,
+        "min": 5.827917000002344,
+        "median": 7.062104000000545,
+        "p95": 23.90120350000013,
+        "max": 36.520291999997426,
+        "opsPerSec": 141.60086002697253
       },
       "note": "forced re-render"
     },
@@ -1276,15 +1276,15 @@
       "name": "GET /s/:id diff (cache miss)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.1892919999991136,
+      "value": 1.7974374999994325,
       "stats": {
-        "iterations": 213,
-        "samples": 213,
-        "min": 1.0765419999988808,
-        "median": 1.1892919999991136,
-        "p95": 2.290208999999595,
-        "max": 13.820208000001003,
-        "opsPerSec": 840.8363967812323
+        "iterations": 110,
+        "samples": 110,
+        "min": 1.5505000000011933,
+        "median": 1.7974374999994325,
+        "p95": 7.673429349999786,
+        "max": 20.88824999999997,
+        "opsPerSec": 556.3475781496245
       },
       "note": "forced re-render"
     },
@@ -1293,15 +1293,15 @@
       "name": "GET /s/:id terminal (cache miss)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.14455113636358874,
+      "value": 0.20879199999762932,
       "stats": {
-        "iterations": 1782,
-        "samples": 162,
-        "min": 0.13080681818180231,
-        "median": 0.14455113636358874,
-        "p95": 0.34341274999978016,
-        "max": 0.4370302727270014,
-        "opsPerSec": 6917.967061045477
+        "iterations": 869,
+        "samples": 869,
+        "min": 0.17458299999998417,
+        "median": 0.20879199999762932,
+        "p95": 0.826641799999924,
+        "max": 11.55237500000294,
+        "opsPerSec": 4789.455534749197
       },
       "note": "forced re-render"
     },
@@ -1310,15 +1310,15 @@
       "name": "GET / (viewer document)",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.014813481132083358,
+      "value": 0.019462655172399788,
       "stats": {
-        "iterations": 23320,
-        "samples": 220,
-        "min": 0.013279481132073825,
-        "median": 0.014813481132083358,
-        "p95": 0.03330518254717973,
-        "max": 0.06967767924525449,
-        "opsPerSec": 67506.07713903104
+        "iterations": 14558,
+        "samples": 251,
+        "min": 0.018275155172385236,
+        "median": 0.019462655172399788,
+        "p95": 0.07869432758619449,
+        "max": 0.18631536206897903,
+        "opsPerSec": 51380.45097865739
       },
       "note": "in-memory single-file viewer"
     },
@@ -1327,7 +1327,7 @@
       "name": "render cache heap (64 mixed surfaces)",
       "kind": "memory",
       "unit": "bytes",
-      "value": 4300304,
+      "value": 4267480,
       "note": "cache holds up to 512 entries"
     },
     {
@@ -1343,7 +1343,7 @@
       "name": "MCP catalog chars (default)",
       "kind": "count",
       "unit": "count",
-      "value": 16955,
+      "value": 17642,
       "note": "11 tools"
     },
     {
@@ -1351,7 +1351,7 @@
       "name": "MCP catalog chars (mode=code)",
       "kind": "count",
       "unit": "count",
-      "value": 8702,
+      "value": 8701,
       "note": "1 tools"
     },
     {
@@ -1359,15 +1359,15 @@
       "name": "bus.broadcast → 1 subscribers",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.00005342100072668247,
+      "value": 0.00006854529249718574,
       "stats": {
-        "iterations": 7648602,
-        "samples": 397,
-        "min": 0.00003907790927012934,
-        "median": 0.00005342100072668247,
-        "p95": 0.000058750295858049165,
-        "max": 0.00007452678293364204,
-        "opsPerSec": 18719230.010614995
+        "iterations": 5331744,
+        "samples": 288,
+        "min": 0.00005215707880936432,
+        "median": 0.00006854529249718574,
+        "p95": 0.00012455988764654112,
+        "max": 0.00021640647112826334,
+        "opsPerSec": 14588893.906041134
       },
       "note": "1 listeners"
     },
@@ -1376,15 +1376,15 @@
       "name": "bus.broadcast → 10 subscribers",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.00007378772398615415,
+      "value": 0.00009667924048053245,
       "stats": {
-        "iterations": 5471320,
-        "samples": 215,
-        "min": 0.00006448278843130914,
-        "median": 0.00007378772398615415,
-        "p95": 0.00007997288588503024,
-        "max": 0.00010039264382265786,
-        "opsPerSec": 13552389.828254417
+        "iterations": 4066308,
+        "samples": 207,
+        "min": 0.00008498986968027382,
+        "median": 0.00009667924048053245,
+        "p95": 0.00011286188658109489,
+        "max": 0.00015673152107513314,
+        "opsPerSec": 10343482.168763647
       },
       "note": "10 listeners"
     },
@@ -1393,15 +1393,15 @@
       "name": "bus.broadcast → 100 subscribers",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.0003105806386008794,
+      "value": 0.00041095756699929137,
       "stats": {
-        "iterations": 1283337,
-        "samples": 261,
-        "min": 0.00030321659548555445,
-        "median": 0.0003105806386008794,
-        "p95": 0.0003260372178160373,
-        "max": 0.00036883933292641824,
-        "opsPerSec": 3219775.722352992
+        "iterations": 806872,
+        "samples": 212,
+        "min": 0.00040151523909626755,
+        "median": 0.00041095756699929137,
+        "p95": 0.0009705874802946262,
+        "max": 0.001451578560168373,
+        "opsPerSec": 2433341.2505377335
       },
       "note": "100 listeners"
     },
@@ -1410,15 +1410,15 @@
       "name": "publish → SSE delivery to 1 tabs",
       "kind": "time",
       "unit": "ms/op",
-      "value": 2.141270500000246,
+      "value": 3.328417000000627,
       "stats": {
-        "iterations": 170,
-        "samples": 170,
-        "min": 1.741375000001426,
-        "median": 2.141270500000246,
-        "p95": 3.5251731000007487,
-        "max": 5.847458000000188,
-        "opsPerSec": 467.01245825778904
+        "iterations": 107,
+        "samples": 107,
+        "min": 2.5794170000008307,
+        "median": 3.328417000000627,
+        "p95": 6.588787600000795,
+        "max": 11.905624999999418,
+        "opsPerSec": 300.4431235628864
       },
       "note": "1 open streams"
     },
@@ -1435,15 +1435,15 @@
       "name": "publish → SSE delivery to 5 tabs",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.9141669999989972,
+      "value": 2.792770499998369,
       "stats": {
-        "iterations": 191,
-        "samples": 191,
-        "min": 1.6546249999992142,
-        "median": 1.9141669999989972,
-        "p95": 2.816521000000648,
-        "max": 5.157583999996859,
-        "opsPerSec": 522.4204575674556
+        "iterations": 110,
+        "samples": 110,
+        "min": 2.3136670000021695,
+        "median": 2.792770499998369,
+        "p95": 7.763491549998616,
+        "max": 13.209584000000177,
+        "opsPerSec": 358.0673743154276
       },
       "note": "5 open streams"
     },
@@ -1460,15 +1460,15 @@
       "name": "publish → SSE delivery to 20 tabs",
       "kind": "time",
       "unit": "ms/op",
-      "value": 1.9638540000014473,
+      "value": 2.724500000000262,
       "stats": {
-        "iterations": 176,
-        "samples": 176,
-        "min": 1.707124999997177,
-        "median": 1.9638540000014473,
-        "p95": 4.243010750000394,
-        "max": 13.158167000001413,
-        "opsPerSec": 509.20282261271103
+        "iterations": 108,
+        "samples": 108,
+        "min": 2.3413330000039423,
+        "median": 2.724500000000262,
+        "p95": 9.025006250002843,
+        "max": 13.27704200000153,
+        "opsPerSec": 367.0398238208493
       },
       "note": "20 open streams"
     },
@@ -1485,7 +1485,7 @@
       "name": "heap per open SSE connection",
       "kind": "memory",
       "unit": "bytes",
-      "value": 2391,
+      "value": 16400,
       "note": "measured across 20 concurrent streams"
     },
     {
@@ -1493,15 +1493,15 @@
       "name": "comment long-poll wakeup latency",
       "kind": "time",
       "unit": "ms/op",
-      "value": 0.4114513333333889,
+      "value": 3.191624999999476,
       "stats": {
-        "iterations": 846,
-        "samples": 282,
-        "min": 0.34641666666720994,
-        "median": 0.4114513333333889,
-        "p95": 0.5727340333334724,
-        "max": 4.174208333333809,
-        "opsPerSec": 2430.4210947585498
+        "iterations": 77,
+        "samples": 77,
+        "min": 0.9118329999982961,
+        "median": 3.191624999999476,
+        "p95": 13.092799799997021,
+        "max": 32.98416699999507,
+        "opsPerSec": 313.3200172326524
       },
       "note": "post → parked agent wakes"
     }
