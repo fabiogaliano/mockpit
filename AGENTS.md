@@ -97,7 +97,19 @@ Stances reversed knowingly, so nobody restores them by accident:
   the nudge and `suggestedAsk` for alternatives no question binds, and "a 2–3 option knob is
   a choice: ask". The user now compares, marks and Uses without a question, so an agent
   publishes what varies as alternatives or a choice knob and asks only when a choice blocks
-  its next step. The nudge for answers mockpit added to an agent's own question stays.
+  its next step.
+- "Use decides, Send asks", "One choice, one question" and Main, Bookmark and Delete on an
+  alternative (2026-12-13; `docs/tmp/clarity-2026-12-13/`). A session showed nobody could tell
+  which of star, answer, Use and Send decided, or what the agent knew. On an idea that picks
+  one of several, an alternative is now one thing across the states that have its name: its
+  row's circle picks it in each (`pickAlternative` in `state.ts`), its ✕ archives it in each
+  (`notThis`), and the pick waits for Send, which decides: Send sends the Use, then the draft
+  (`sendAll`), and the Send list says the pick first (`pendingPicks`). Such an idea has no Use
+  button, no Bookmark on an alternative and no star; Use stays on a Set and where nothing is
+  picked between, and the three marks stay on Sheet cells. A question keeps the agent's
+  answers: a state's other alternatives are no longer added to it, and the `suggestedAsk`
+  nudge is gone. Pick one | Keep all left Focus's bar for the design's ⋯. A flow idea's
+  placement is told with `say`, not asked.
 - "Tuned values are design-wide" and saved combos of answers (2026-11-18): a tune belongs to
   one frame, and a look holds knob values by name; marks cover frames and cells.
 - "Some actions reach the agent at once" (`sendAlone`, 2026-11-18): More answers, More like
@@ -329,8 +341,8 @@ Stances reversed knowingly, so nobody restores them by accident:
   nothing: the reply stores `followUps.placeFlow: true`, and delivery works out `placeFlow`
   (`placeFlowOf`: the steps with the alternative each shows, the live screens of the idea's
   area), open until the idea is for a flow written since the use. The agent places each step
-  (an existing state, a new state, or a planned screen), sets `for`, and asks `placement` on
-  the idea. A flow step may name a declared state with nothing drawn: `flow` alone on a screen's
+  (an existing state, a new state, or a planned screen), sets `for`, and says on the idea
+  where the steps now live (`say`, no question). A flow step may name a declared state with nothing drawn: `flow` alone on a screen's
   new state declares it (`publishFlow`'s `planning`, in the design's `serialDecision` queue so
   plans landing at once all keep their state; `step: 0` never declares, and taking out a state
   that isn't declared is a 404), and `read` marks the step `planned`
@@ -358,12 +370,13 @@ Stances reversed knowingly, so nobody restores them by accident:
   the agent replies by asking the same id again. `answersView.ts` is the pictures or list choice,
   one segmented control with Side by side in the panel's head (`AnswersAs` in
   `SideBySide.tsx`), there only for a pictured question beside the design.
-- One choice, one question (`server/alternativeQuestion.ts`, shared with the viewer): a Send
-  answering an alternative question settles every live alternative in the states it chooses in, so an
-  open question of the agent's that names some of a state's alternatives shows the rest as answers
-  mockpit added (`added: true`, id `added:<alternative>`, stored on the ask once a Send answers
-  it). The auto-popping built-in `"Which alternative?"` is retired: plain Focus stays quiet when
-  no agent question is open. Archiving
+- A question keeps its answers (`server/alternativeQuestion.ts`, shared with the viewer): a Send
+  answering an alternative question puts the pick in use and releases the other live
+  alternatives in the states it chooses in, and the question shows only what the agent gave
+  it (`withColorAnswers` adds one per colour preset, nothing else; `added: true` options are
+  in replies stored before). A design-wide question that names `states` shows on those
+  (`askStates` in `viewer/src/logic.ts`). The auto-popping built-in `"Which alternative?"` is
+  retired: plain Focus stays quiet when no agent question is open. Archiving
   an alternative answer archives the alternative (the why as its reason; the one in use refuses), any
   restore unhides it (`unhideRestored`), and an alternative answer whose alternative is archived reads
   as hidden, so the question and Focus's list of alternatives read one list.
@@ -386,8 +399,8 @@ Stances reversed knowingly, so nobody restores them by accident:
   (`SideBySide.tsx`) instead: the pick outlined, the kept beside it, the archived folded.
   The old `starred` column is inert.
 - **Marks & Sets** (`server/marks.ts`, shared with the viewer; `viewer/src/marks.ts`):
-  `Design.set` (`boolean`, `isSet` column, CLI `--[no-]set`, MCP `set`, viewer `Pick one` |
-  `Keep all` segmented control in Focus's bar) marks an idea whose items all ship together
+  `Design.set` (`boolean`, `isSet` column, CLI `--[no-]set`, MCP `set`, viewer Keep all in
+  the design's ⋯) marks an idea whose items all ship together
   (e.g. morphing hero drawings). `Design.marks` holds three mutually exclusive marks:
   `main` (`★ Main`, one per slot: per `(state, knob)` on a frame/cell, or per `state` on a
   plain Pick-one idea; replacing `main` leaves the old one neutral), `keep` (Bookmark icon,
@@ -405,9 +418,13 @@ Stances reversed knowingly, so nobody restores them by accident:
   renderer writes a Send in words: the Send list shows the lines before it goes, and the
   batch delivers them as `reply.lines`. A reply's `more`, `update` and a revise `verdict`
   repeat the first of each kind for older readers; `moreAlso` and `updateAlso` hold the
-  rest. A Use is its own reply, `verdict: {kind: "use", picks}` (`useLine` its line), and
+  rest. A Use is its own reply, `verdict: {kind: "use", picks}` (`useLine` its line, an
+  alternative picked across its states named once), and
   archives nothing; its toast offers to archive the other live frames of the states it took
   picks from (`unpickedBeside` in `state.ts`, through `archiveAlternatives`, with its Undo).
+  On an idea that picks one of several, Send is the one way out: a pick made since the last
+  Use (`pendingPicks`, by the marks, not by a newer version) is the Send list's first line,
+  and `sendAll` sends the Use, then the draft, two replies the agent reads in one batch.
 - **The Sheet & Knob Choice Panel** (`viewer/src/sheet.ts`, `Sheet.tsx`, `KnobChoicePanel.tsx`):
   frames down, one choice knob's values (`choices` in `server/knobs.ts`) or the design's looks
   across, there only with two or more frames and something to vary. Sheet, on a choice
@@ -434,6 +451,12 @@ Stances reversed knowingly, so nobody restores them by accident:
   bumps every post's `rewrites`, which is how open frames reload. An answer's `html` is a
   whole page: a hidden version (`addAnswerPage`) that joins the versions only if chosen, so
   `newestVisible`, not `post.version`, is what `parts`, `swaps` and kept surfaces build on.
+- **All** (`viewer/src/AllGrid.tsx`, `allView` in `onScreen.ts`): Focus's third view beside One
+  and Sheet, every alternative down and every state across, each cell the still its version
+  has (a live `Thumb` where it has none). Identical cells of a column dim and name the
+  first that draws the same; a row is picked and let go as in Choices; a cell opens on the
+  stage. Not on a phone. An idea's states read in the order `edit --states` gives them
+  (`stateOrder` in `SqlStore.updateDesign`), so a story's steps run left to right.
 - `server/kits.ts` — opt-in style/behavior bundles for html surfaces; listed at
   `/api/kits`, allowlisted in `server/postSurfaces.ts`. Adding a kit is a
   registry entry + a guide bullet. A reference kit (`href`/`script`, e.g.
@@ -592,9 +615,13 @@ Stances reversed knowingly, so nobody restores them by accident:
     title and the version caption on stage, not text in the row. Rows are one height, the
     name on one line (whole in the title), and the marks sit over the poster's corner, whose
     place stays with no poster, so nothing a hover shows covers or moves the words. A row reads as
-    a question's answer does (a rest of `HOLD_MS` holds it, a click
-    makes it Main, the agent's suggestion wears an answer's dot; `holdPreview.ts`'s
-    `createHold`). A knob's pick is written to the tune of every live frame of the state that
+    a question's answer does (a rest of `HOLD_MS` holds it, a click puts it on stage, the
+    agent's suggestion wears an answer's dot; `holdPreview.ts`'s `createHold`). On an idea
+    that picks one (`picksAlternative` in `frameActions.ts`), the row ends in ✕, Not this,
+    and a circle, the pick, both for the whole alternative in every state that has it; the
+    circle is a check once a Send decided it; and a row that draws what an earlier one draws
+    in this state (`draws`, `drawKey` in `server/apiViews.ts`) is dimmed with an =. A Set's
+    row keeps its click for Main and its Keep. A knob's pick is written to the tune of every live frame of the state that
     reads it (`choiceWrites`; a knob a question decides answers it), so a value holds across
     the alternatives, and each group says where, by the live frames that read it
     (`scope` in `choices.ts`: "on all 3 alternatives", "on 2 of 3", "this alternative only"). A choice knob is new to this browser until picked or laid out on a
@@ -608,7 +635,9 @@ Stances reversed knowingly, so nobody restores them by accident:
     when it would take the design below 80%; Choices, once open on a desktop, stands beside
     the design however small that leaves it, though it opens by itself only past 80%). On an idea, the frame on stage carries
     a pill over its top corner, in the caption and always there, and a sheet cell one on hover
-    (`MarkPill.tsx`: Main, Bookmark/Keep, then Comment, More like this, then Delete; keys M, K, X),
+    (`MarkPill.tsx`: Main, Bookmark/Keep, then Comment, More like this, then Delete; keys M, K, X;
+    a whole alternative's pill holds only Comment and More like this, its pick and its way out
+    being its row's, with M and X as their keys),
     with Borrow, Copy to… and Move to… behind the ⋯ at the stage pill's end
     (`AlternativeActs`); the panel repeats none of it. Which action a
     frame has is `frameActions.ts`'s, never a kind check in a component. `Compare.tsx` is two versions in one frame

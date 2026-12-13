@@ -508,8 +508,11 @@ instructions.
 project › design › state › alternative › version. A project is the repo; a design is an
 idea, screen or component, by slug; a state is one thing the user sees in it, in
 their words ("Writing"), omitted for a single-state design; an alternative is a parallel
-take on a state, one of several to choose between, which the viewer calls a frame;
-versions are its history. A screen or
+take, one of several to choose between, and it runs across the states: give it the same
+name in every state it draws, since the user picks it, and takes it out, as one. An idea's
+states that tell a story are its steps: \`mockpit edit --design <slug> --states
+"First,Second"\` puts them in the order the user meets them. Versions are an
+alternative's history in one state. A screen or
 component whose entries all ship (a component's sizes, tones or feelings) holds
 **variants** instead: say so with \`--variants\` (MCP and HTTP \`"variants": true\`) and
 name each with \`--variant <name>\` (\`"variant"\`), never \`--alternative\`; the wrong word
@@ -651,8 +654,8 @@ states or variants drawn and one question. Never write onto a product design for
 flow idea was used. Put each step on a screen: an existing state, a new state (\`publish
 --design today --state "Lunch logged" --flow "Log lunch" --step 3\`, no body, declares it
 there undrawn) or a planned screen (\`--kind screen\`, no body). Then \`edit --design <idea>
---for "flow:Log lunch"\` and ask one question on the idea, id \`placement\`, \`multi\`: one
-answer per step, "Lunch logged → today · Lunch logged", the user keeps those that fit.
+--for "flow:Log lunch"\` and \`say\` on the idea, in one line, where the steps now live.
+Don't ask: the user says so if it is the wrong place.
 \`instanceIn\` (\`{component, ready, designs: [{slug, kind, ready}]}\`): the designs showing a
 component that just changed, by a use or by your publish of a new version (its result and
 a batch of its own say so), Ready or not (a Ready component now reads Changed). Fixing
@@ -727,7 +730,8 @@ lists the areas alphabetically unless \`mockpit edit --project <p> --areas
 
 Tidying up is yours too when the user asks: \`mockpit move --design <slug> --alternative
 <v> --to <design> [--to-state <tab>]\` moves alternatives (copying by publishing leaves the
-originals behind), \`--archive\` and \`--restore\` take them out of sight and back, the
+originals behind), \`--archive\` and \`--restore\` take them out of sight and back (with
+no \`--state\`, in every state the alternative has), the
 whole design with no \`--alternative\`; one in use stays. \`mockpit edit --design <slug>
 --first-state <name>\` names a design's one unnamed state, so it can have more.
 \`--hide-older\` and \`--delete-older\` clear out older versions, only when the user asks;
@@ -742,10 +746,13 @@ compares it on a Sheet: frames down, values across. A select only a click or mot
 takes \`"pictures": false\` and waits under Fine-tune; \`"when": {"<knob>": [values]}\` hides a
 knob that does nothing in another's other values, and \`{"type": "action"}\` is a ▶ the page
 hears as \`mockpit:action\`, to play a motion.
-In an idea they mark **Main**, **Keep** (bookmark) or **Delete** (ruled out in \`target.ruledOut\`),
-save knob values as named **looks** (presets, to them), and press Use. Add \`--set\` (MCP/HTTP \`set: true\`) when
+In an idea they pick one alternative, in every state that has its name, and take others out
+(\`target.ruledOut\`). The pick goes with their next Send, which decides it: you hear a
+\`verdict: use\` whose \`picks\` name that alternative state by state. On a Sheet they mark a
+cell **Main**, **Keep** (bookmark) or **Delete**, and they save knob values as named
+**looks** (presets, to them). Add \`--set\` (MCP/HTTP \`set: true\`) when
 all frames ship together (e.g. morphing illustrations): each frame keeps its own per-knob Main
-and all live frames ship on Use. Marks save at once and send to no one: \`read <slug>\` has
+and all live frames ship on Use. Marks save at once: \`read <slug>\` has
 them as \`marks\`. Ask only when a choice blocks your next step (which states to draw
 next, what only words can settle), not to let the user compare.
 
@@ -801,7 +808,7 @@ publishing, so a Send wakes you; it never returns, so never run it in the foregr
 tools from the plugin need none: the plugin wakes you itself. Elsewhere the user's next
 message is the wake-up.
 A \`pending\` draft means the user is still answering. Send a nudge's
-\`suggestedAsk\` with \`ask\`.
+\`suggestedSwapAsks\` with \`ask\`.
 \`edited: {kind, area}\` means the user moved the design themselves; it is done,
 so build on it and don't move it back. \`edited: {spec}\` is the user's correction
 of the design's spec, by section (null where they cleared one); \`edited: {ready}\` that

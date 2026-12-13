@@ -41,6 +41,7 @@ import {
 import { extensionOf, prepareImage, rejectReason } from "./attach.ts";
 import { host, readonly } from "./host.ts";
 import {
+  alternativeName,
   answerIds,
   askName,
   askAbout,
@@ -100,10 +101,16 @@ import {
   shortLabel,
   splitLabel,
 } from "./logic.ts";
-import { type LineOf, type SendAsk, type SendLine, sendLines } from "../../server/sendLines.ts";
+import {
+  type LineOf,
+  type SendAsk,
+  type SendLine,
+  sendLines,
+  useLine,
+} from "../../server/sendLines.ts";
 import { createDesignData } from "./designData.ts";
 import { createDraft } from "./draft.ts";
-import { changedSinceUse, framePicks } from "../../server/marks.ts";
+import { changedSinceUse, framePicks, type MarkChange } from "../../server/marks.ts";
 import { createMarks } from "./marks.ts";
 import { createOnScreen, type PanelTab, type Preview, type Tool } from "./onScreen.ts";
 import { createSheet, isSheetHold } from "./sheet.ts";
@@ -322,6 +329,7 @@ export function createDesignScreen(
   // comment there. Try: taps, scrolls and motion go to the design itself, as a
   // prototype. Tune: the parts are outlined and a tap opens one's knobs.
   const [tool, setTool] = view.tool;
+  const [allView, setAllView] = view.all;
   const marking = () => tool() === "mark";
   const trying = () => tool() === "try";
   const tuning = () => tool() === "tune";
@@ -542,9 +550,30 @@ export function createDesignScreen(
       knobs: { ...m.knobs, ...alternativeFor(state, false)?.knobs },
     });
   }
+  // A question about one alternative (every answer of it is a version of that one) while
+  // another is the pick in its state: answering it would put the first back in use there,
+  // so it doesn't apply until that alternative is picked. Read from the design, not the
+  // marks store, which is made after the memos that ask this.
+  function otherPicked(ask: Ask): { part: string; swap: string; label: string } | null {
+    const m = design();
+    if (!m || ask.scope === "part" || ask.answer !== undefined) return null;
+    const named = new Set(ask.options.flatMap((o) => (o.alternative ? [o.alternative] : [])));
+    if (named.size !== 1) return null;
+    const [only] = named;
+    const state = askState(ask, m, activeState());
+    const picked = (m.marks ?? []).find(
+      (x) => x.kind === "main" && x.state === state && x.alternative && !x.look && !x.values,
+    )?.alternative;
+    const chosen = picked ?? m.inUse.find((u) => u.state === state)?.alternative;
+    return chosen && chosen !== only
+      ? { part: "", swap: only, label: alternativeName(only) }
+      : null;
+  }
   // A slot inside a swap that isn't chosen: its question doesn't apply now.
   // Walks up, so a slot two swaps deep is dormant when either is unchosen.
   function dormantOf(ask: Ask): { part: string; swap: string; label: string } | null {
+    const other = otherPicked(ask);
+    if (other) return other;
     const m = design();
     let slot = askSlot(ask);
     if (!m || !slot?.parent) return null;
@@ -1796,9 +1825,9 @@ export function createDesignScreen(
     record();
   }
 
-  // What the next Send carries, in the words the agent will read (server/sendLines.ts),
-  // shaped as send() shapes it.
-  const sendList = createMemo((): SendLine[] => {
+  // What the draft holds for the next Send, in the words the agent will read
+  // (server/sendLines.ts), shaped as send() shapes it.
+  const draftLines = createMemo((): SendLine[] => {
     const d = draft();
     if (!d) return [];
     const byId = new Map(asks().map((a) => [a.id, a]));
@@ -1843,6 +1872,7 @@ export function createDesignScreen(
   });
   // A line of the Send list taken back before it goes.
   function undoLine(of: LineOf) {
+    if (of.kind === "use") return void takeBackPick();
     if (of.kind === "ask") {
       const { [of.ask]: _, ...open } = otherOpen();
       setOtherOpen(open);
@@ -1932,12 +1962,13 @@ export function createDesignScreen(
     return nextStop(Math.min(cur(), questions().length - 1)) ? "next" : "send";
   });
   // Comments and tuning want no answer: they can go while a question stays open.
-  const sendable = () => !readonly() && !draftIsEmpty(draft());
-  const sendDraft = () => void send();
+  // A pick waits for Send as an answer does.
+  const sendable = () => !readonly() && (!draftIsEmpty(draft()) || pendingPicks().length > 0);
+  const sendDraft = () => void sendAll();
   function commit() {
     const kind = commitKind();
     if (!kind) return;
-    if (kind === "send") return void send();
+    if (kind === "send") return void sendAll();
     const to = nextStop(Math.min(cur(), questions().length - 1));
     if (to) goQuestion(to.to, { state: to.state });
   }
@@ -2085,12 +2116,12 @@ export function createDesignScreen(
   // Use: the picks go in use, Main first, and into the design the idea is for; with nothing
   // picked, or a version named (a newer one taking over), that one version. The agent hears
   // it once, as a reply of its own; the draft stays for the next Send.
-  async function use(ref: VersionRef | null = null) {
+  async function use(ref: VersionRef | null = null, opts: { sent?: boolean } = {}) {
     const m = design();
-    if (!m || readonly()) return;
+    if (!m || readonly()) return false;
     const picked = ref ? [] : framePicks(marks.marks(), { isSet: !!m.set, rows: alternatives() });
     const one = ref ?? onStage();
-    if (!picked.length && !one) return;
+    if (!picked.length && !one) return false;
     try {
       const frames = picked.flatMap((p) => {
         const v = alternatives().find(
@@ -2115,9 +2146,11 @@ export function createDesignScreen(
             : nameOf(one!);
       const others = m.set ? [] : unpickedBeside(picked);
       const rest = others.length === 1 ? "the other one" : `the other ${others.length}`;
+      const names = [...new Set(picked.map((p) => alternativeName(p.alternative)))].join(", ");
       setToast({
-        text:
-          design()?.ideaWork === "placement"
+        text: opts.sent
+          ? `Sent. Decided: ${names}`
+          : design()?.ideaWork === "placement"
             ? "Awaiting placement"
             : target
               ? `Used in ${target}`
@@ -2131,8 +2164,10 @@ export function createDesignScreen(
             }
           : {}),
       });
+      return true;
     } catch (e) {
       fail(e);
+      return false;
     }
   }
   // A screen or a component: nothing on it is chosen, its newest version is current,
@@ -2334,6 +2369,100 @@ export function createDesignScreen(
         }))
     );
   };
+  // --- picking a whole alternative ---
+  // An alternative runs across the states that have it. Picking it makes it Main in each of
+  // them, and takes Main from the alternatives it competes with in the states it lacks, so a
+  // Send never carries a mix of two. A Set has nothing to pick: its items all ship.
+  const liveRows = () => alternatives().filter((v) => isLive(v.status));
+  const bareMain = (m: { kind: string; alternative?: string; look?: string; values?: unknown }) =>
+    m.kind === "main" && m.alternative !== undefined && !m.look && !m.values;
+  const pickedIn = (state: string | null, alternative: string) =>
+    marks.marks().some((m) => bareMain(m) && m.state === state && m.alternative === alternative);
+  const pickedAlternative = (name: string) => {
+    const mine = liveRows().filter((v) => v.alternative === name);
+    return mine.length > 0 && mine.every((v) => pickedIn(v.state, name));
+  };
+  async function writeMarks(changes: MarkChange[]) {
+    const m = design();
+    if (!m || readonly() || !changes.length) return;
+    try {
+      const { marks: back } = await api.markCells(m.id, changes);
+      const now = design();
+      if (now?.id === m.id) setDesign({ ...now, marks: back });
+    } catch (e) {
+      fail(e);
+    }
+  }
+  function pickAlternative(name: string) {
+    const mine = liveRows().filter((v) => v.alternative === name);
+    if (!mine.length) return;
+    if (pickedAlternative(name)) {
+      return void writeMarks(mine.map((v) => ({ state: v.state, alternative: name, mark: null })));
+    }
+    const states = new Set(mine.map((v) => v.state));
+    const rivals = new Set(
+      liveRows()
+        .filter((v) => states.has(v.state) && v.alternative !== name)
+        .map((v) => v.alternative),
+    );
+    void writeMarks([
+      ...marks
+        .marks()
+        .filter((x) => bareMain(x) && rivals.has(x.alternative!) && !states.has(x.state))
+        .map((x) => ({ state: x.state, alternative: x.alternative!, mark: null })),
+      ...mine.map((v) => ({ state: v.state, alternative: name, mark: "main" as const })),
+    ]);
+  }
+  // The picks a Send would put in use: those made since the last one went. A newer version
+  // of what was picked is no new pick: it takes over by itself (ChangedNote).
+  const pendingPicks = createMemo(() => {
+    const m = design();
+    if (!m || m.set || product()) return [];
+    const rows = alternatives();
+    const picks = framePicks(marks.marks(), { isSet: false, rows });
+    const last = lastUse();
+    const moved = !last || changedSinceUse(last.picks, marks.marks(), { isSet: false, rows });
+    return picks.length && moved ? picks : [];
+  });
+  // A pick taken back before it goes: what the last Send decided stands again.
+  function takeBackPick() {
+    const last = lastUse()?.picks ?? [];
+    const live = (state: string | null, alternative: string) =>
+      liveRows().some((v) => v.state === state && v.alternative === alternative);
+    void writeMarks([
+      ...marks
+        .marks()
+        .filter((x) => bareMain(x))
+        .map((x) => ({ state: x.state, alternative: x.alternative!, mark: null })),
+      ...last
+        .filter((u) => !u.look && !u.values && live(u.state, u.alternative))
+        .map((u) => ({ state: u.state, alternative: u.alternative, mark: "main" as const })),
+    ]);
+  }
+  // What the next Send carries: the picks first, as a Use reads, then the draft.
+  const sendList = createMemo((): SendLine[] => {
+    const picks = pendingPicks();
+    if (!picks.length) return draftLines();
+    const text = useLine(
+      picks.map((p) => ({ ...p, version: 0 })),
+      design()?.target?.title ?? null,
+    );
+    return [{ of: { kind: "use" }, text }, ...draftLines()];
+  });
+  // Send: the picks go in use, then the draft goes. Each is a reply the agent reads in
+  // the one batch its next call brings.
+  async function sendAll() {
+    if (pendingPicks().length && !(await use(null, { sent: true }))) return;
+    if (!draftIsEmpty(draft())) await send();
+  }
+  // An alternative out of the running in every state it is live and not in use.
+  function notThis(name: string) {
+    const frames = liveRows()
+      .filter((v) => v.alternative === name && v.status !== "inUse")
+      .map((v) => ({ state: v.state, alternative: v.alternative }));
+    if (frames.length) void archiveAlternatives(frames, alternativeName(name));
+  }
+
   // Answered, a picked answer can take over: the one in use waits in its place, and the
   // new answer goes with the next Send.
   async function useInstead(ask: Ask, o: AskOption): Promise<boolean> {
@@ -2840,6 +2969,10 @@ export function createDesignScreen(
     use,
     lastUse,
     changedSinceUse: changedUse,
+    pickAlternative,
+    pickedAlternative,
+    pendingPicks,
+    notThis,
     product,
     markReady,
     hideVersion,
@@ -2865,6 +2998,8 @@ export function createDesignScreen(
     holdGhost,
     drawer,
     setDrawer,
+    allView,
+    setAllView,
     panel,
     setPanel,
     showTalk,

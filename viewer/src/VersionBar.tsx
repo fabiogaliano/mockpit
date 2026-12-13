@@ -6,12 +6,19 @@ import { createSignal, For, Show } from "solid-js";
 import { colorQuestionPath } from "../../server/colorChoices.ts";
 import { explicitKnob } from "../../server/knobs.ts";
 import { framePicks } from "../../server/marks.ts";
+import { isLive } from "../../server/types.ts";
 import { backFromChanged } from "./ChangedNote.tsx";
 import { comparable } from "./Compare.tsx";
 import { canDesign } from "./frameActions.ts";
 import { readonly } from "./host.ts";
 import { Icon } from "./icons.tsx";
-import { sameVersion, stepFor, type VersionRef, type VersionStep } from "./logic.ts";
+import {
+  alternativeName,
+  sameVersion,
+  stepFor,
+  type VersionRef,
+  type VersionStep,
+} from "./logic.ts";
 import { usePopover } from "./popover.ts";
 import type { DesignScreenState } from "./state.ts";
 
@@ -37,10 +44,22 @@ export function NewVersionButton(props: { s: DesignScreenState; item?: boolean }
 // Use: the picks go into the design the idea is for, Main first, and the way back to the
 // version in use. With nothing picked it takes the frame on screen, and the question is the
 // decision while it is open: no Use beside it. A screen or a component has nothing to put in
-// use: its newest version is current, and Ready is its mark.
+// use: its newest version is current, and Ready is its mark. An idea that picks one of
+// several has no Use: its pick waits for Send, which decides, and here is only what was
+// decided. Use stays where there is nothing to pick between, and on a Set.
 export function UseButton(props: { s: DesignScreenState; primary?: boolean }) {
   const s = props.s;
   const isSet = () => !!s.design()?.set;
+  const picksOne = () =>
+    !isSet() &&
+    s.states().some((state) => s.inState(state).filter((v) => isLive(v.status)).length > 1);
+  // The alternatives in use, once nothing picked since waits to go.
+  const decided = () => {
+    if (s.pendingPicks().length) return "";
+    return [...new Set((s.design()?.inUse ?? []).map((u) => alternativeName(u.alternative)))].join(
+      ", ",
+    );
+  };
   const picks = () => framePicks(s.marks(), { isSet: isSet(), rows: s.alternatives() });
   const setProgress = () => {
     if (!isSet()) return null;
@@ -81,10 +100,26 @@ export function UseButton(props: { s: DesignScreenState; primary?: boolean }) {
   };
   return (
     <Show when={!readonly() && canDesign(s, "use")}>
+      <Show when={picksOne()}>
+        <Show when={decided()}>
+          {(names) => (
+            <button
+              type="button"
+              class="btn use on"
+              disabled
+              aria-label={`Decided: ${names()}`}
+              title={into() ? `${names()}, in ${into()}` : names()}
+            >
+              <Icon name="check" />
+              <span class="lbl">{`Decided: ${names()}`}</span>
+            </button>
+          )}
+        </Show>
+      </Show>
       <Show
-        when={picks().length}
+        when={!picksOne() && picks().length}
         fallback={
-          <Show when={!questionOpen() && !noteHasIt()}>
+          <Show when={!picksOne() && !questionOpen() && !noteHasIt()}>
             <Show when={usedStep() && !inUse()}>
               <button
                 type="button"

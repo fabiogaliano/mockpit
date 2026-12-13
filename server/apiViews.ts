@@ -8,7 +8,7 @@ import { slotKnobs, slotsInSurfaces } from "./swaps.ts";
 import type { Mode } from "./themes.ts";
 import { mergeParts, type PartInfo, partsInSurfaces } from "./parts.ts";
 import { isKeptAlternative, keptAlternatives } from "./standings.ts";
-import { withAddedAnswers } from "./alternativeQuestion.ts";
+import { withColorAnswers } from "./alternativeQuestion.ts";
 import type { DecisionLine } from "./decisionLog.ts";
 import { purposeLine, specView } from "./spec.ts";
 import { ideaStatus, type IdeaWork } from "./ideas.ts";
@@ -176,6 +176,24 @@ const drawsOnCanvas = (surfaces: Surface[]): boolean => {
   return hit;
 };
 
+// What a version draws, as a short key: two alternatives of a state with the same key draw
+// the same thing there, so the viewer can say so instead of offering them as a choice.
+// Ids and posters are left out: they differ between two publishes of the same page.
+const drawKeys = new WeakMap<Surface[], string>();
+export const drawKey = (surfaces: Surface[]): string => {
+  let key = drawKeys.get(surfaces);
+  if (key === undefined) {
+    const text = JSON.stringify(
+      surfaces.map((s) => Object.entries(s).filter(([k]) => k !== "id" && k !== "poster")),
+    );
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    key = (h >>> 0).toString(36);
+    drawKeys.set(surfaces, key);
+  }
+  return key;
+};
+
 // One past version without its bodies: enough to list versions or pick one to
 // fetch, at a bounded cost.
 export const historyMetaView = (version: PostVersion) => ({
@@ -299,6 +317,8 @@ export const alternativeView = (post: Post, opts: AlternativeViewOptions = {}) =
   // The part names this alternative's own markup marks, so the viewer can tell
   // which alternatives render a part (Borrow) without the html bodies.
   parts: partsInSurfaces(post.surfaces).map((p) => p.name),
+  // The viewer's: what its latest version draws, to tell alternatives that draw the same.
+  ...(opts.reads ? { draws: drawKey(post.surfaces) } : {}),
   surfaces: post.surfaces.map(opts.body ? fullSurfaceView : hydratedSurfaceView),
   ...(opts.history
     ? {
@@ -565,7 +585,7 @@ const detailOf = (
   ...(Object.keys(design.stateOutlines).length ? { stateOutlines: design.stateOutlines } : {}),
   ...(design.answerAdditions.length ? { answerAdditions: design.answerAdditions } : {}),
   // With the alternatives each question chooses between added, as the user meets them.
-  asks: design.asks.map((a) => withAddedAnswers(a, design, posts)),
+  asks: design.asks.map((a) => withColorAnswers(a, design, posts)),
   // By question id: the answers the user kept for later and hid, with why.
   ...(Object.keys(design.standings).length ? { standings: design.standings } : {}),
   open: openCount(design),

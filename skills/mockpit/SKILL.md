@@ -50,16 +50,17 @@ The loop never waits for the user:
    missing states drawn and one question, never write onto the product design; for `lift`,
    swap copies for library instances, lift the rest into components, then ask `lift`;
    for `placeFlow` (a flow idea used), put each step on a screen, place it with `--flow`,
-   `edit --for flow:<name>` the idea and ask `placement` there;
+   `edit --for flow:<name>` the idea and `say` where the steps now live, with no question;
    for each design in `instanceIn`, and anything else touching another design, publish
    an idea for it with one question, never a direct change. `read` lists open ones.
 3. Publish what varies as alternatives or a choice knob (`--knobs`, a `select` the user
    picks from in Choices or compares on a Sheet; `"pictures": false` folds one under
    Fine-tune, for what only motion or a click shows; `"when"` hides a knob idle in another's
    values; an `action` knob plays a motion); add `--set` on an idea when all items ship together (each
-   item gets its own per-knob `★ Main` and all live items ship on Use). The user compares,
-   marks Main / Bookmark (`keep`) / Delete (`deleted`, surfaced silently in `ruledOut`),
-   saves looks and presses Use without a question. `mockpit ask` only when a choice blocks
+   item gets its own per-knob `★ Main` and all live items ship on Use). Name an alternative
+   the same in every state it draws: the user compares, picks it as one and sends, and the
+   pick arrives as a `use` verdict; one they take out is in `ruledOut`. On a Sheet they
+   mark cells Main / Bookmark (`keep`) / Delete (`deleted`). `mockpit ask` only when a choice blocks
    your next step; its options carry an `alternative`, knob `set` or `palette`. An
    alternative decides everything it differs on; don't re-ask it. Declare knobs for what is
    worth fine-tuning even unasked.

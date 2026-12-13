@@ -100,6 +100,7 @@ import { createDesignScreen, type DesignScreenState } from "./state.ts";
 import { Thumb } from "./Thumb.tsx";
 import { WakeLine } from "./Thread.tsx";
 import { createTune } from "./tune.ts";
+import { AllGrid } from "./AllGrid.tsx";
 import { SendButton } from "./SendList.tsx";
 import { UseButton, VersionMenu } from "./VersionBar.tsx";
 import { liveAlternatives, PhoneFoot, showAlternative } from "./PhoneFoot.tsx";
@@ -114,7 +115,6 @@ import {
   phoneLayout,
   setCanvasTop,
   setCardInset,
-  tabletLayout,
   win,
 } from "./viewport.ts";
 import { setPeek } from "./systemRev.ts";
@@ -246,6 +246,11 @@ export function DesignScreen(props: {
   // The open Sheet cell's dynamic side-by-side finalists view.
   const knobSideActive = createMemo(
     () => !reading() && !undrawn() && !phoneLayout() && !!s.sheet.held() && s.sheet.knobSide(),
+  );
+  // All: every alternative across every state, in place of the frame. A phone swipes
+  // between them instead, and the Sheet has the canvas while it is open.
+  const allOn = createMemo(
+    () => s.allView() && !reading() && !undrawn() && !phoneLayout() && !s.sheet.view(),
   );
   // Structural navigation level: transitions between One, Sheet (and its knob tabs), and
   // Cell push a history entry so browser Back steps cleanly; stepping values/frames inside
@@ -675,6 +680,7 @@ export function DesignScreen(props: {
       else if (s.sheet.knobSide()) s.sheet.setKnobSide(false);
       else if (s.sheet.held()) s.sheet.back();
       else if (s.sheet.view()) s.sheet.close();
+      else if (allOn()) s.setAllView(false);
       else if (s.design())
         upToBoard(boardHome(s.design()!, s.activeState(), s.activeAlternative()?.alternative).href);
       else return;
@@ -803,6 +809,7 @@ export function DesignScreen(props: {
       classList={{
         phone: phoneLayout(),
         sbsmode: !!sideRow() || knobSideActive(),
+        allmode: allOn(),
         gliding: gliding(),
         stripped: m.stripW() > 0,
       }}
@@ -898,10 +905,13 @@ export function DesignScreen(props: {
               <Show when={s.sheet.view()}>
                 <Sheet s={s} />
               </Show>
-              <Show when={showingStage() && sideRow()}>
+              <Show when={showingStage() && allOn()}>
+                <AllGrid s={s} onOpen={() => s.setAllView(false)} />
+              </Show>
+              <Show when={showingStage() && !allOn() && sideRow()}>
                 {(ask) => <SideBySide s={s} ask={ask()} />}
               </Show>
-              <Show when={showingStage() && !sideRow() && knobSideActive()}>
+              <Show when={showingStage() && !allOn() && !sideRow() && knobSideActive()}>
                 <KnobSideBySide s={s} />
               </Show>
               <Show
@@ -917,7 +927,7 @@ export function DesignScreen(props: {
                   onClose={() => setComparing(null)}
                 />
               </Show>
-              <Show when={m.ghosts() && showingStage() && !knobSideActive()}>
+              <Show when={m.ghosts() && showingStage() && !knobSideActive() && !allOn()}>
                 <Ghost s={s} nav={nav} by={-1} />
                 <Ghost s={s} nav={nav} by={1} />
               </Show>
@@ -961,7 +971,14 @@ export function DesignScreen(props: {
               <>
                 <ToolStrip s={s} m={m} />
                 <Show
-                  when={m.active() && !undrawn() && !reading() && !sideRow() && !knobSideActive()}
+                  when={
+                    m.active() &&
+                    !undrawn() &&
+                    !reading() &&
+                    !sideRow() &&
+                    !knobSideActive() &&
+                    !allOn()
+                  }
                 >
                   <VersionCaption s={s} reading={false} sl={shortlists} />
                 </Show>
@@ -1317,11 +1334,8 @@ function TopRow(props: {
           </Show>
           <ReadyMark s={s} />
         </div>
-        <Show when={!phoneLayout() && !props.reading && s.sheet.available()}>
+        <Show when={!phoneLayout() && !props.reading && (s.sheet.available() || allHas(s))}>
           <SheetSwitch s={s} />
-        </Show>
-        <Show when={setSwitchable() && !tabletLayout()}>
-          <SetSwitch s={s} />
         </Show>
         <Show when={s.design()}>
           <Show
@@ -1385,8 +1399,9 @@ function TopRow(props: {
                     <Icon name="info" />
                     About
                   </button>
-                  {/* A tablet's row has no room for Pick one | Keep all beside the bar. */}
-                  <Show when={setSwitchable() && tabletLayout()}>
+                  {/* Whether every item ships is the agent's to say; this is the way to
+                      change it. */}
+                  <Show when={setSwitchable()}>
                     <button
                       type="button"
                       role="menuitemcheckbox"
@@ -1511,64 +1526,69 @@ function TopRow(props: {
   );
 }
 
-// One frame or the sheet, where there is something to lay out. On a screen or a component
-// the sheet opens in an idea for it, so Sheet says where it goes.
+// Something for All to lay out: more than one alternative, or more than one state.
+const allHas = (s: DesignScreenState) => {
+  const live = s.alternatives().filter((v) => isLive(v.status));
+  return (
+    live.length > 1 && (s.states().length > 1 || new Set(live.map((v) => v.alternative)).size > 1)
+  );
+};
+
+// One frame, all of them, or the sheet, where there is something to lay out. All is every
+// alternative across every state; the Sheet is a state's frames across a knob's values. On a
+// screen or a component the sheet opens in an idea for it, so Sheet says where it goes.
 function SheetSwitch(props: { s: DesignScreenState }) {
   const s = props.s;
   const on = () => !!s.sheet.view();
+  const all = () => s.allView() && !on() && !s.sheet.held();
   return (
     <div class="seg sheetsw" role="group" aria-label="View">
       <button
         type="button"
-        classList={{ on: !on() && !s.sheet.held() }}
-        aria-pressed={!on() && !s.sheet.held()}
-        onClick={() => s.sheet.exit()}
+        classList={{ on: !on() && !s.sheet.held() && !all() }}
+        aria-pressed={!on() && !s.sheet.held() && !all()}
+        onClick={() => {
+          s.setAllView(false);
+          s.sheet.exit();
+        }}
       >
         One
       </button>
-      <button
-        type="button"
-        classList={{ on: on() }}
-        aria-pressed={on()}
-        title={
-          canDesign(s, "exploreInIdea")
-            ? "Lay the frames out in an idea for this design"
-            : undefined
-        }
-        onClick={() =>
-          !on() && (s.sheet.held() ? s.sheet.back() : s.sheet.open(s.sheet.defaultView()))
-        }
-      >
-        Sheet
-      </button>
-    </div>
-  );
-}
-
-// Pick one (alternatives) vs Keep all (a Set), flippable anytime on multi-entry ideas.
-function SetSwitch(props: { s: DesignScreenState }) {
-  const s = props.s;
-  const isSet = () => !!s.design()?.set;
-  return (
-    <div class="seg setsw" role="group" aria-label="Collection mode">
-      <button
-        type="button"
-        classList={{ on: !isSet() }}
-        aria-pressed={!isSet()}
-        title="Pick one winning alternative"
-        onClick={() => void s.setIdeaSet(false)}
-      >
-        Pick one
-      </button>
-      <button
-        type="button"
-        classList={{ on: isSet() }}
-        aria-pressed={isSet()}
-        title="Keep all items together as a set"
-        onClick={() => void s.setIdeaSet(true)}
-      >
-        Keep all
-      </button>
+      <Show when={allHas(s)}>
+        <button
+          type="button"
+          classList={{ on: all() }}
+          aria-pressed={all()}
+          title="Every alternative across every state"
+          onClick={() => {
+            if (on() || s.sheet.held()) s.sheet.exit();
+            s.setAllView(true);
+          }}
+        >
+          All
+        </button>
+      </Show>
+      <Show when={s.sheet.available()}>
+        <button
+          type="button"
+          classList={{ on: on() }}
+          aria-pressed={on()}
+          title={
+            canDesign(s, "exploreInIdea")
+              ? "Lay the frames out in an idea for this design"
+              : undefined
+          }
+          onClick={() => {
+            s.setAllView(false);
+            if (!on()) {
+              if (s.sheet.held()) s.sheet.back();
+              else s.sheet.open(s.sheet.defaultView());
+            }
+          }}
+        >
+          Sheet
+        </button>
+      </Show>
     </div>
   );
 }

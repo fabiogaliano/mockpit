@@ -179,16 +179,15 @@ one option per alternative, and ask it first: questions appear in the order you 
 them. An alternative decides everything it differs on; don't re-ask it. Ask other axes
 as knob `set`s.
 
-## Answers mockpit adds
+## A question keeps your answers
 
-An open question of yours that names some of a state's alternatives is that state's
-alternative question: a Send answering it puts the pick in use and releases every other
-live alternative there, so the viewer shows them all in it. One you left out appears as an
-answer mockpit added, by name only (`added: true`, id `added:<alternative>`), and a publish
-nudges with your question plus them as `suggestedAsk`: ask again to describe them, or
-archive what you don't mean to offer.
+A question shows the answers you gave it and no others. An answer that names an alternative
+puts it in use in the states the question is about, and releases the others there; a state's
+other alternatives are never added to your question. Say where a question applies, so it
+waits there and not over every state: `scope: "state"` with `state`, or, on a design-wide
+one, `states`.
 
-With no question of yours naming a state's alternatives, Focus stays quiet: the user
-compares frames directly, marks Main / Bookmark / Delete (or opens a choice knob Sheet
-to cull values per frame), and presses Use without a question. Ask only when a choice
-actually blocks your next step.
+With no question of yours, Focus stays quiet: the user compares the alternatives (All lays
+every alternative across every state), picks one, or marks cells on a choice knob's Sheet,
+and sends. A pick arrives as a `use` verdict. Ask only when a choice actually blocks your
+next step.

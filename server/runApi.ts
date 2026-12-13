@@ -28,7 +28,7 @@ type Written = {
   post?: { state: string | null; alternative: string; version: number }; planned?: true; url: string;
   parts?: { state: string | null; parts: { name: string }[] }[];
   partChanges?: { vanished: string[]; renamed: { from: string; to: string }[] };
-  nudges?: string[]; suggestedAsk?: Ask; suggestedSwapAsks?: Ask[]; // send with ask when nudged
+  nudges?: string[]; suggestedSwapAsks?: Ask[]; // send with ask when nudged
 };
 type Feedback = {
   design: string | null;
@@ -60,7 +60,7 @@ declare const mockpit: {
   move(v: Ref & { alternatives?: string[]; variants?: string[]; to?: string; toState?: string; archive?: boolean; restore?: boolean }): Promise<{ alternatives: { state: string | null; alternative: string; status: string }[]; skipped: { alternative: string; why: string }[]; url: string }>;
   /** No new version; "" clears. Without design, rename, areas or description (with area: its) edit the project.
    * purpose, behaviour: the spec; not applied over the user's own edit (spec.*.applied). */
-  edit(v: { design?: string; slug?: string; title?: string; kind?: string; area?: string; group?: string; variants?: boolean; for?: string; becomes?: string; source?: string; firstState?: string; purpose?: string; behaviour?: { text: string; state?: string; part?: string }[]; rename?: string; areas?: string[]; description?: string }): Promise<{ url: string; spec?: unknown }>;
+  edit(v: { design?: string; slug?: string; title?: string; kind?: string; area?: string; group?: string; variants?: boolean; for?: string; becomes?: string; source?: string; firstState?: string; states?: string[]; purpose?: string; behaviour?: { text: string; state?: string; part?: string }[]; rename?: string; areas?: string[]; description?: string }): Promise<{ url: string; spec?: unknown }>;
   /** The project's system: sheet, tokens, scales, palettes, project knobs. No argument reads it;
    * each key replaces its part (tokens, scales, palettes upsert by name). Applies to every design at once. */
   system(v?: { sheet?: string; classes?: { name: string; note: string }[]; fonts?: { family: string; href?: string }[]; tokens?: unknown[]; scales?: unknown[]; roles?: { name: string; note: string }[]; palettes?: unknown[]; pairs?: [string, string, number][]; as?: Record<string, string>; knobs?: Knobs; remove?: { tokens?: string[]; palettes?: string[]; scales?: string[] }; restore?: number }): Promise<{ rev: number; changed?: string[]; kept?: string[]; checks: string[]; url: string }>;

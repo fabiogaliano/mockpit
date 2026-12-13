@@ -67,7 +67,7 @@ curl -s -X POST $B/api/designs/checkout/say -H 'content-type: application/json' 
 curl -s "$B/api/designs/checkout/export?project=demo"
 ```
 
-A `suggestedAsk` in a publish's result is ready to POST to `/asks` as `{"asks": [...]}`.
+A publish's `suggestedSwapAsks` is ready to POST to `/asks` as `{"asks": [...]}`.
 
 ## Errors
 

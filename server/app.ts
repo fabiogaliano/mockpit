@@ -354,7 +354,7 @@ import {
   addedAnswerId,
   hiddenAlternativeAnswers,
   optionStates,
-  withAddedAnswers,
+  withColorAnswers,
 } from "./alternativeQuestion.ts";
 
 export type { FeedEvent } from "./events.ts";
@@ -2610,63 +2610,6 @@ export function createApp({
     return out;
   }
 
-  // An open question of the agent's that names some of a state's alternatives is that
-  // state's question, so the rest show in it as answers mockpit added, by name only. The
-  // nudge carries the question with them, to describe them. With no question at all there
-  // is nothing to say: the user picks frames without one.
-  function unboundAlternatives(
-    design: Design,
-    posts: Post[],
-    state: string | null,
-  ): { nudge: string; ask: Record<string, unknown> } | null {
-    const live = (s: string | null) =>
-      posts.filter((p) => p.state === s && isLive(p.status)).map((p) => p.alternative);
-    const names = live(state);
-    if (names.length < 2) return null;
-    const applies = (a: Ask) => a.scope !== "part" && !(a.scope === "state" && a.state !== state);
-    const bound = design.asks.some((a) => {
-      if (!applies(a)) return false;
-      const alternatives = new Set(a.options.map((o) => o.alternative));
-      return names.every((n) => alternatives.has(n));
-    });
-    if (bound) return null;
-    const where = state === null ? design.slug : `${design.slug} state "${state}"`;
-    const key = (list: string[]) => [...list].sort().join("\n");
-    const states = design.states.length ? design.states : [null];
-    const wide = states.every((s) => key(live(s)) === key(names));
-    // An ask that already picks between some of these alternatives is the question:
-    // a second, generic "Which alternative?" would make the user choose twice.
-    // A design-wide one only fits while every state has the same alternatives; else a
-    // alternative only some states have would leave the others no real choice.
-    const existing = design.asks.find(
-      (a) => applies(a) && a.options.some((o) => o.alternative) && (a.scope === "state" || wide),
-    );
-    if (!existing) return null;
-    const have = new Set(existing.options.map((o) => o.alternative));
-    const missing = names.filter((n) => !have.has(n));
-    const ask = {
-      id: existing.id,
-      text: existing.text,
-      scope: existing.scope,
-      ...(existing.state ? { state: existing.state } : {}),
-      ...(existing.multi ? { multi: true } : {}),
-      ...(existing.allowMore === false ? { allowMore: false } : {}),
-      options: [
-        ...existing.options.map((o) => ({
-          id: o.id,
-          label: o.label,
-          ...(o.alternative ? { alternative: o.alternative } : {}),
-          ...(o.set ? { set: o.set } : {}),
-        })),
-        ...missing.map((v) => ({ label: v, alternative: v })),
-      ],
-    };
-    return {
-      nudge: `${where}: "${existing.id}" shows ${missing.map((m) => `"${m}"`).join(", ")} as answers mockpit added, by name only: call ask with suggestedAsk to describe them, or archive what you don't mean to offer. Never ask in chat.`,
-      ask,
-    };
-  }
-
   // The answer to every write: what was published, the parts found per state,
   // what moved since the previous version, and any feedback waiting — for the
   // session that wrote, which on a new version may not be the alternative's own.
@@ -2697,9 +2640,6 @@ export function createApp({
   ): Promise<FlowResult> {
     const posts = await store.listPosts({ designId: design.id });
     const detail = designDetailView(design, posts);
-    // A screen or a component has nothing to choose between: what it holds beyond one
-    // entry a state belongs in an idea for it.
-    const unbound = isProduct(design) ? null : unboundAlternatives(design, posts, post.state);
     // The write that adds an alternative there is the moment to say so, every time: said
     // once per design, an agent that missed it leaves the user frames they can't pick from.
     const held = await alternativesNudgeOnce(design, posts, extra.status === 201);
@@ -2735,7 +2675,6 @@ export function createApp({
       ...(spec ? [spec] : []),
       ...(shared ? [shared] : []),
       ...(purpose ? [purpose] : []),
-      ...(unbound ? [unbound.nudge] : []),
       ...(held ? [held] : []),
       ...(slotAsks.length
         ? [
@@ -2802,7 +2741,6 @@ export function createApp({
           ? { partChanges }
           : {}),
         ...(nudges.length ? { nudges } : {}),
-        ...(unbound ? { suggestedAsk: unbound.ask } : {}),
         ...(slotAsks.length ? { suggestedSwapAsks: slotAsks } : {}),
         ...(warnings.length ? { warnings } : {}),
         ...(extra.flow ? { flow: extra.flow } : {}),
@@ -5628,7 +5566,7 @@ export function createApp({
       if (typeof ask === "string") return fail(400, ask);
       const at = asks.findIndex((a) => a.id === ask.id);
       if (standings[ask.id]) {
-        const before = at >= 0 ? withAddedAnswers(asks[at]!, design, posts) : undefined;
+        const before = at >= 0 ? withColorAnswers(asks[at]!, design, posts) : undefined;
         standings[ask.id] = remapStanding(standings[ask.id]!, before, ask);
         for (const h of reoffered(standings[ask.id]!, ask)) stillHidden.push(h.label);
       }
@@ -5884,7 +5822,7 @@ export function createApp({
   // alternative ask under its reserved id.
   const askById = (design: Design, posts: Post[], id: string): Ask | undefined => {
     const stored = design.asks.find((a) => a.id === id);
-    return stored ? withAddedAnswers(stored, design, posts) : builtinAsk(design, posts, id);
+    return stored ? withColorAnswers(stored, design, posts) : builtinAsk(design, posts, id);
   };
 
   function sanitizeAnswers(
@@ -6280,7 +6218,7 @@ export function createApp({
     const builtins = Object.keys(answers)
       .filter((id) => !design.asks.some((a) => a.id === id))
       .flatMap((id) => builtinAsk(design, posts, id) ?? []);
-    const asks = design.asks.map((a) => withAddedAnswers(a, design, posts));
+    const asks = design.asks.map((a) => withColorAnswers(a, design, posts));
     for (const ask of [...asks, ...builtins]) {
       const answer = answers[ask.id];
       if (answer === undefined || ask.scope === "part") continue;
@@ -6537,10 +6475,10 @@ export function createApp({
         : {}),
       ...(text ? { text } : {}),
     };
-    // A question this reply answers keeps the answers it was answered among, the
-    // alternatives mockpit added included, so it reads the same once they're archived.
+    // A question this reply answers keeps the answers it was answered among, so it reads
+    // the same once they're archived.
     const asks = design.asks.map((a) =>
-      sentAsk(draft.answers[a.id] === undefined ? a : withAddedAnswers(a, design, posts), draft),
+      sentAsk(draft.answers[a.id] === undefined ? a : withColorAnswers(a, design, posts), draft),
     );
     const flips = replyFlips(design, posts, draft.answers, verdict, draft.version);
     const main = mainFrame(
@@ -7846,7 +7784,7 @@ export function createApp({
     if (raw === undefined || raw === null) return undefined;
     const r = raw as Record<string, unknown>;
     const stored = design.asks.find((a) => a.id === r.ask);
-    const ask = stored && withAddedAnswers(stored, design, posts);
+    const ask = stored && withColorAnswers(stored, design, posts);
     const option = ask?.options.find((o) => o.id === r.option);
     if (!ask || !option?.alternative)
       return "update names a question and one of its screen answers";
@@ -8563,6 +8501,17 @@ export function createApp({
     const posts = await store.listPosts({ designId: design.id });
     const named: Post[] = [];
     for (const name of names) {
+      // An alternative runs across the states that have it: archived or brought back with
+      // no state named, it goes in all of them.
+      const everywhere = posts.filter((p) => p.alternative === name);
+      if (
+        stateArg(body.state) === undefined &&
+        (body.archive === true || body.restore === true) &&
+        everywhere.length > 1
+      ) {
+        named.push(...everywhere);
+        continue;
+      }
       const post = chooseAlternative(design, posts, stateArg(body.state), name);
       if (isResult(post)) return post;
       named.push(post);
@@ -8843,6 +8792,7 @@ export function createApp({
       "becomes",
       "source",
       "firstState",
+      "states",
       "purpose",
       "behaviour",
     ].filter((k) => body[k] !== undefined);
@@ -8855,7 +8805,7 @@ export function createApp({
     if (given.length === 0) {
       return fail(
         400,
-        'provide one of "slug", "title", "kind", "area", "group", "variants", "set", "for", "becomes", "source", "firstState", "purpose" or "behaviour"',
+        'provide one of "slug", "title", "kind", "area", "group", "variants", "set", "for", "becomes", "source", "firstState", "states", "purpose" or "behaviour"',
       );
     }
     const design = await resolveDesign(ref, body.project, body.session);
@@ -8918,6 +8868,25 @@ export function createApp({
     if (firstState !== undefined && design.states.length > 0) {
       return fail(409, `${design.slug} already has states`, { states: design.states });
     }
+    // The order the user meets the states in: a story's steps, however they were published.
+    let stateOrder: string[] | undefined;
+    if (body.states !== undefined) {
+      const named = Array.isArray(body.states)
+        ? body.states.map((x: unknown) => str(x, MAX_LABEL))
+        : [];
+      const wrong =
+        !Array.isArray(body.states) ||
+        named.some((x: string | undefined) => !x) ||
+        new Set(named).size !== named.length ||
+        named.length !== design.states.length ||
+        named.some((x: string | undefined) => !design.states.includes(x!));
+      if (wrong) {
+        return fail(400, `"states" puts the design's states in order: name each of them once`, {
+          states: design.states,
+        });
+      }
+      stateOrder = named as string[];
+    }
 
     const renaming = slug !== undefined && slug !== design.slug;
     if (renaming && (await store.findDesign(design.project, slug))) {
@@ -8954,7 +8923,8 @@ export function createApp({
       forNext !== undefined ||
       becomesNext !== undefined ||
       source !== undefined ||
-      spec !== undefined
+      spec !== undefined ||
+      stateOrder !== undefined
     ) {
       next =
         (await store.updateDesign(design.id, {
@@ -8968,6 +8938,7 @@ export function createApp({
           ...(becomesNext === undefined ? {} : { becomes: becomesNext }),
           ...(source === undefined ? {} : { source }),
           ...(spec === undefined ? {} : { spec }),
+          ...(stateOrder === undefined ? {} : { stateOrder }),
         })) ?? next;
     }
     if (firstState !== undefined) {

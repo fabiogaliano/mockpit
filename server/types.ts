@@ -1363,6 +1363,9 @@ export interface UpdateDesignInput {
   // Appended to the states as the row stands at the write, unless it is there already, so
   // two writes adding states at once each keep theirs. Ignored when `states` is given.
   addState?: string;
+  // The states in a new order. Applied to the states as they stand at the write: one it
+  // doesn't name keeps its place after those it does, and a name the design lacks is left out.
+  stateOrder?: string[];
   asks?: Ask[];
   knobs?: Knobs;
   widths?: number[];

@@ -4,7 +4,7 @@
 // as it is. Nothing is sent: an agent reads them in `read`.
 // Runtime-agnostic, shared with the viewer.
 
-import { type AlternativeRow, optionStates, withAddedAnswers } from "./alternativeQuestion.ts";
+import { type AlternativeRow, optionStates, withColorAnswers } from "./alternativeQuestion.ts";
 import {
   type Ask,
   type Author,
@@ -192,7 +192,7 @@ export function marksOf(
     if (!st.kept.length) continue;
     const found = design.asks.find((a) => a.id === askId);
     const ask: Ask | undefined = found
-      ? withAddedAnswers(found, design, rows)
+      ? withColorAnswers(found, design, rows)
       : builtinAsk(design, rows, askId);
     if (!ask || ask.scope === "part") continue;
     for (const id of st.kept) {

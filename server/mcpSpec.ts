@@ -356,7 +356,7 @@ export const MCP_TOOL_DEFS: ToolDef[] = [
   {
     name: "move",
     description:
-      "Tidy up alternatives: to or toState moves them there; archive takes them out of view, restore brings them back; one in use stays. No alternatives: the whole design. Only when the user asks: hideOlder hides older versions, deleteOlder deletes them for good, skipping any still referenced or in use; confirm a delete first. Returns feedback.",
+      "Tidy up alternatives: to or toState moves them there; archive takes them out of view, restore brings them back, in every state with no state named; one in use stays. No alternatives: the whole design. Only when the user asks: hideOlder hides older versions, deleteOlder deletes them for good, skipping any still referenced or in use; confirm a delete first. Returns feedback.",
     params: {
       design: P.design,
       state: P.state,
@@ -401,6 +401,7 @@ export const MCP_TOOL_DEFS: ToolDef[] = [
       becomes: { t: "string" },
       source: { t: "string" },
       firstState: { t: "string", d: "Names a design's one unnamed state, so it can have more" },
+      states: { t: "strings", d: "Every state, in the order the user meets them" },
       purpose: {
         t: "string",
         d: `What it is for; with behaviour at most ${MAX_SPEC} chars. Not applied over the user's own edit`,
@@ -629,7 +630,6 @@ const writeOutput = {
   parts: partsByState.optional(),
   partChanges: o({ vanished: strs, renamed: z.array(o({ from: str, to: str })) }).optional(),
   nudges: strs.optional(),
-  suggestedAsk: bag.optional().describe("Send with ask when a nudge names it"),
   suggestedSwapAsks: z
     .array(bag)
     .optional()

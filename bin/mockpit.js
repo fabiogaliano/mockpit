@@ -347,7 +347,8 @@ mockpit move --design <slug> [--state s] [--alternative <v>...] --hide-older | -
 mockpit move --design <slug> --archive | --restore
   Tidy up. --to or --to-state moves them to another design or tab (a new state is
   created) and takes them out of here; --archive takes them out of sight; --restore
-  brings them back. One in use stays and is reported. With no --alternative,
+  brings them back. With no --state, an alternative is archived or restored in every state
+  it has. One in use stays and is reported. With no --alternative,
   --archive takes the whole design to the Archive and --restore brings it back. The
   thread says what happened, so the user can undo it.
   Only when the user asks: --hide-older hides all but each alternative's newest visible
@@ -355,7 +356,7 @@ mockpit move --design <slug> --archive | --restore
   skipping and listing any that a reply, comment, question, instance, copy or fork still
   points at, or that is in use. It can't be undone: confirm first.`,
   edit: `mockpit edit <slug> [--slug <new>] [--title <t>] [--kind screen|component|idea]
-  [--first-state <name>] [--purpose <text>|""]
+  [--first-state <name>] [--states "First,Second,…"] [--purpose <text>|""]
   [--behaviour <text> [--state <s>] [--part <p>] | --behaviour <json|file>|""]
   [--area <name>|""] [--group <word>|""] [--[no-]variants] [--source <path>|""]
   [--for <slug>|""] [--becomes screen|component|flow|system|""] [--project <name>]
@@ -382,6 +383,9 @@ mockpit edit --project <name> [--area <name>] --description <one line>|""
   result says so.
   --first-state names a design's one unnamed state, and every alternative it holds goes
   there, so the design can then have more states.
+  --states puts the design's states in the order the user meets them, as "Empty,Typing,Sent"
+  or a JSON list, naming each once: a story's steps read in that order whatever order they
+  were published in.
   --rename moves the project's designs, sessions, flows, system and settings to the
   new name (refused if that project has designs); pass --project <new> or set
   MOCKPIT_PROJECT afterwards if the repo still resolves to the old name.
@@ -1116,12 +1120,6 @@ const stateLabel = (s) => (s === null || s === undefined ? "" : `${s}/`);
 // A shell-quoted argument for the ready-to-run lines the CLI prints.
 const shq = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${String(s).replace(/'/g, `'\\''`)}'`);
 
-// The server's suggested ask as the command that sends it: an agent that was
-// nudged can run it as is. --asks carries ids and scope, which flags can't.
-function suggestedAskLine(slug, ask) {
-  return `mockpit ask --design ${shq(slug)} --asks ${shq(JSON.stringify([ask]))}`;
-}
-
 // One line per write: what was published, its URL, the parts found per state,
 // anything that moved, and feedback the user left while the agent worked.
 function printPublished(result, flags) {
@@ -1164,8 +1162,6 @@ function printPublished(result, flags) {
   }
   if (changes?.vanished?.length) console.log(`vanished: ${changes.vanished.join(", ")}`);
   for (const nudge of result.nudges ?? []) console.log(`nudge: ${nudge}`);
-  if (result.suggestedAsk)
-    console.log(`suggested: ${suggestedAskLine(design.slug, result.suggestedAsk)}`);
   for (const warning of result.warnings ?? []) console.log(`warning: ${warning}`);
   printFeedback(result.feedback);
 }
@@ -2575,6 +2571,7 @@ const commands = {
         becomes: { type: "string" },
         source: { type: "string" },
         "first-state": { type: "string" },
+        states: { type: "string" },
         purpose: { type: "string" },
         behaviour: { type: "string" },
         state: { type: "string" },
@@ -2671,9 +2668,14 @@ const commands = {
       "source",
       "purpose",
     ].filter((k) => flags[k] !== undefined);
-    if (!fields.length && flags["first-state"] === undefined && flags.behaviour === undefined) {
+    if (
+      !fields.length &&
+      flags["first-state"] === undefined &&
+      flags.states === undefined &&
+      flags.behaviour === undefined
+    ) {
       die(
-        "edit needs --slug, --title, --kind, --area, --group, --variants, --set, --for, --becomes, --source, --purpose, --behaviour or --first-state",
+        "edit needs --slug, --title, --kind, --area, --group, --variants, --set, --for, --becomes, --source, --purpose, --behaviour, --states or --first-state",
         "mockpit edit --help",
       );
     }
@@ -2694,6 +2696,13 @@ const commands = {
           ...Object.fromEntries(fields.map((k) => [k, flags[k]])),
           ...(behaviour === undefined ? {} : { behaviour }),
           firstState: flags["first-state"],
+          ...(flags.states === undefined
+            ? {}
+            : {
+                states: /^\s*\[/.test(flags.states)
+                  ? readJsonFlag("states", flags.states)
+                  : flags.states.split(",").map((x) => x.trim()),
+              }),
         }),
       },
       { report: "die", fix: `mockpit read ${slug}` },

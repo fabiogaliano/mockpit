@@ -2250,6 +2250,12 @@ export class SqlStore implements Store {
       ...(patch.states !== undefined && { states: patch.states.map((s) => stripNul(s)) }),
       ...(added !== undefined &&
         !design.states.includes(added) && { states: [...design.states, added] }),
+      ...(patch.stateOrder !== undefined && {
+        states: [
+          ...new Set(patch.stateOrder.filter((s) => design.states.includes(s))),
+          ...design.states.filter((s) => !patch.stateOrder!.includes(s)),
+        ],
+      }),
       ...(patch.asks !== undefined && { asks: patch.asks }),
       ...(patch.knobs !== undefined && { knobs: patch.knobs }),
       ...(patch.widths !== undefined && { widths: patch.widths }),

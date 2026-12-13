@@ -58,7 +58,7 @@ edit the `spec` yourself; publish `apply` on its target; for `gaps`, publish an 
 target with the missing states drawn and one question, never write onto the product design; for `lift`,
 swap copies for library instances, lift the rest into components, then ask `lift`; for
 `placeFlow` (a flow idea used), put each step on a screen, place it with `--flow`,
-`edit --for flow:<name>` the idea and ask `placement` there; for each
+`edit --for flow:<name>` the idea and `say` where the steps now live, with no question; for each
 design in `instanceIn`, and anything else touching another design, publish an idea for it
 with one question, never a direct change. `read` lists the open ones under `pending`.
 
@@ -98,7 +98,9 @@ Rules of thumb:
 - Publish what varies as alternatives or a choice knob (a `select` the user picks from in
   Choices or compares on a Sheet; `"pictures": false` folds one under Fine-tune, for what
   only motion or a click shows; `"when"` hides a knob idle in another's values; an `action`
-  knob plays a motion): the user compares, picks and presses Use without a question. An alternative decides
+  knob plays a motion): the user compares, picks one and sends, without a question, and the
+  pick arrives as a `use` verdict. Name an alternative the same in every state it draws: it
+  is picked, and taken out, as one. An alternative decides
   everything it differs on; don't re-ask it. Declare knobs for what is worth fine-tuning even
   unasked.
 - The html is the UI alone. Say what an alternative is in `description`, never as text

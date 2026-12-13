@@ -44,7 +44,9 @@ export type LineOf =
   | { kind: "tune"; alternative: string }
   | { kind: "comment"; index: number }
   | { kind: "request"; index: number }
-  | { kind: "message" };
+  | { kind: "message" }
+  // The picks a Send puts in use, before it goes.
+  | { kind: "use" };
 
 export interface SendLine {
   of: LineOf;
@@ -189,14 +191,19 @@ export function sendLines(input: SendInput, names: SendNames): SendLine[] {
 // where. Each pick is named as the idea names it; the entry it became is `usedIn`'s, which
 // on a design with one unnamed entry would read "it".
 export function useLine(picks: UsedPick[], into: string | null): string {
-  const list = picks
-    .map((p) => {
-      const name = frameName(p.alternative);
-      const main = p.main ? " (Main)" : "";
-      const wears = p.look ? ` in ${p.look}` : p.values ? ` with ${valuesWords(p.values)}` : "";
-      const tuned = p.tuned ? `, tuned ${valuesWords(p.tuned)}` : "";
-      return `${name}${main}${wears}${tuned}`;
-    })
-    .join("; ");
+  // Main says which of several leads: with every pick a Main, it says nothing.
+  const leads = picks.some((p) => !p.main);
+  // An alternative picked across its states is one thing to read, named once.
+  const list = [
+    ...new Set(
+      picks.map((p) => {
+        const name = frameName(p.alternative);
+        const main = p.main && leads ? " (Main)" : "";
+        const wears = p.look ? ` in ${p.look}` : p.values ? ` with ${valuesWords(p.values)}` : "";
+        const tuned = p.tuned ? `, tuned ${valuesWords(p.tuned)}` : "";
+        return `${name}${main}${wears}${tuned}`;
+      }),
+    ),
+  ].join("; ");
   return into ? `Use in ${into}: put ${list} in the code` : `Use ${list}`;
 }

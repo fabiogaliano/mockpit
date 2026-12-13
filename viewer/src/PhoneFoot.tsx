@@ -38,10 +38,12 @@ export function showAlternative(s: DesignScreenState, alternative: string) {
   else s.chooseAlternative(alternative);
 }
 
-// Picks waiting to be put in use: then the one button is Use, else it is Send.
+// A Set's items waiting to be put in use: then the one button is Use, else it is Send,
+// which carries an idea's pick with the rest.
 export const picksToUse = (s: DesignScreenState) =>
   !readonly() &&
   canDesign(s, "use") &&
+  !!s.design()?.set &&
   framePicks(s.marks(), { isSet: !!s.design()?.set, rows: s.alternatives() }).length > 0 &&
   (!s.lastUse() || s.changedSinceUse());
 

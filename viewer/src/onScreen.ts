@@ -65,6 +65,8 @@ interface OnScreen {
   tool: Tool | null;
   panel: PanelTab | null;
   sheet: SheetView | null;
+  // All: every alternative across every state, in place of the one frame (AllGrid.tsx).
+  all: boolean;
 }
 
 type Field<K extends keyof OnScreen> = readonly [() => OnScreen[K], (v: OnScreen[K]) => void];
@@ -85,6 +87,7 @@ export function createOnScreen() {
     tool: null,
     panel: null,
     sheet: null,
+    all: false,
   });
   // Written as a top-level merge, which replaces the field: a nested object set by path
   // would be merged into the old one instead.
@@ -107,5 +110,6 @@ export function createOnScreen() {
     tool: field("tool"),
     panel: field("panel"),
     sheet: field("sheet"),
+    all: field("all"),
   };
 }

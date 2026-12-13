@@ -1,10 +1,8 @@
-// An alternative question chooses which alternative of a state goes in use: an agent's ask whose
-// answers name alternatives, or the viewer's built-in Which alternative?. A Send of either settles
-// every live alternative in the states it chooses in, so it has to show all of them: one
-// choice, one question. What the agent published and never put in its question is added
-// to it here, and an alternative answer the user hid is an archived alternative, not a second list
-// that could disagree with Focus's list of alternatives. The server and the viewer share these rules.
-// Runtime-agnostic.
+// A question keeps the answers the agent gave it. One whose answers name alternatives puts
+// its pick in use in the states it applies to, and an alternative answer the user hid is an
+// archived alternative, not a second list that could disagree with Focus's list of
+// alternatives. A state's other alternatives are never added to it: they are picked from
+// their own list. The server and the viewer share these rules. Runtime-agnostic.
 
 import { colorAnswers } from "./colorChoices.ts";
 import {
@@ -29,8 +27,8 @@ export type AlternativeRow = {
   knobs?: Knobs;
 };
 
-// An added answer's id: its alternative's name behind a prefix no slugged id can carry, so it
-// never meets one the agent's options were given.
+// The id of an answer mockpit once added for an alternative the question left out. None
+// are added now; replies and drafts written before still name them.
 const ADDED = "added:";
 export const addedAnswerId = (alternative: string) => `${ADDED}${alternative}`;
 
@@ -50,51 +48,9 @@ export function optionStates(
   return scopeStates(ask, design);
 }
 
-const boundAlternatives = (ask: Ask) =>
-  new Set(ask.options.flatMap((o) => (o.alternative ? [o.alternative] : [])));
-
-// Where an open question of the agent's chooses an alternative: the states in which one of
-// its answers names a live alternative. An answered one has chosen; what turns up after it
-// is a new choice, the built-in's.
-export function choosesIn(
-  ask: Ask,
-  design: Pick<Design, "states">,
-  rows: AlternativeRow[],
-): (string | null)[] {
-  if (ask.scope === "part" || isBuiltinAskId(ask.id) || askAnswered(ask) || ask.dismissed) {
-    return [];
-  }
-  const bound = boundAlternatives(ask);
-  if (!bound.size) return [];
-  return scopeStates(ask, design).filter((state) =>
-    rows.some((r) => r.state === state && isLive(r.status) && bound.has(r.alternative)),
-  );
-}
-
-// The live alternatives a question chooses between and no answer of it names.
-export function addedAnswers(
-  ask: Ask,
-  design: Pick<Design, "states">,
-  rows: AlternativeRow[],
-): AskOption[] {
-  const states = choosesIn(ask, design, rows);
-  if (!states.length) return [];
-  const bound = boundAlternatives(ask);
-  const names = new Set(
-    rows
-      .filter((r) => states.includes(r.state) && isLive(r.status) && !bound.has(r.alternative))
-      .map((r) => r.alternative),
-  );
-  return [...names].map((alternative) => ({
-    id: addedAnswerId(alternative),
-    label: alternative,
-    alternative,
-    added: true,
-  }));
-}
-
-// The question as the user meets it: the agent's answers, then the alternatives added.
-export function withAddedAnswers(
+// The question as the user meets it: the agent's answers, then one per colour preset its
+// knob has.
+export function withColorAnswers(
   ask: Ask,
   design: Pick<Design, "states"> & Partial<Pick<Design, "knobs" | "looks">>,
   rows: AlternativeRow[],
@@ -103,12 +59,11 @@ export function withAddedAnswers(
     !ask.dismissed && design.looks?.length
       ? colorAnswers(ask, design.knobs ?? {}, rows, design.looks)
       : [];
-  const added = [...addedAnswers(ask, design, rows), ...colors];
-  return added.length ? { ...ask, options: [...ask.options, ...added] } : ask;
+  return colors.length ? { ...ask, options: [...ask.options, ...colors] } : ask;
 }
 
-// The alternative answers the user hid that the question no longer offers: an added one
-// leaves it once its alternative is archived, and the agent may drop one asking again.
+// The alternative answers the user hid that the question no longer offers: the agent may
+// drop one asking again.
 // They still read as hidden there, and showing one again brings its alternative back.
 export function hiddenAlternativeAnswers(ask: Ask, standing: AnswerStanding): AskOption[] {
   return standing.hidden.flatMap((h) =>

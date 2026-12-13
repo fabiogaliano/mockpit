@@ -7,6 +7,10 @@
 // two or more live frames); Use, a version to put in use, which a screen's or component's
 // newest version already is; Ready, a screen or a component, whose frames ship; Archive,
 // a live frame not in use; Comment, a page to comment on.
+//
+// A frame that is a whole alternative (not a sheet cell, not an item of a Set) is picked and
+// let go as that alternative, across its states, from its row in the panel: its pill holds
+// only what is asked of the agent, and it has no bookmark.
 
 import type { MarkSubject } from "../../server/marks.ts";
 import { type Ask, type AskOption, isLive } from "../../server/types.ts";
@@ -45,6 +49,8 @@ export interface FrameAction {
   on?: boolean;
   // Behind ⋯ where the actions are a row; never on the pill.
   menu?: boolean;
+  // The alternative's own row does it (and its key): never on the pill.
+  row?: boolean;
 }
 
 // What ships and what is explored: a screen's or component's frames ship as they are.
@@ -67,6 +73,10 @@ export function canDesign(s: DesignScreenState, id: DesignActionId): boolean {
   }
 }
 
+// A whole alternative of an idea that picks one: marked as that alternative, not as a frame.
+export const picksAlternative = (s: DesignScreenState, f: FrameRef) =>
+  !f.col && !ships(s) && !s.design()?.set;
+
 const liveHere = (s: DesignScreenState, v: AlternativeView) =>
   s.inState(v.state).filter((x) => isLive(x.status));
 const hasPage = (s: DesignScreenState, v: AlternativeView) =>
@@ -80,9 +90,10 @@ export function canFrame(s: DesignScreenState, id: FrameActionId, f: FrameRef): 
   const exploring = !ships(s);
   switch (id) {
     case "main":
-    case "keep":
       // On a sheet cell, choosing between knob values works even for a single frame.
       return exploring && (!!f.col || liveHere(s, v).length > 1);
+    case "keep":
+      return exploring && !picksAlternative(s, f) && (!!f.col || liveHere(s, v).length > 1);
     case "delete":
       return exploring && (!!f.col || v.status !== "inUse");
     case "more":
@@ -149,6 +160,7 @@ export function frameActions(s: DesignScreenState, f: FrameRef): FrameAction[] {
     ...(KEYS[id] ? { key: KEYS[id] } : {}),
     ...(id in on ? { on: on[id] } : {}),
     ...(IN_MENU.has(id) ? { menu: true } : {}),
+    ...((id === "main" || id === "delete") && picksAlternative(s, f) ? { row: true } : {}),
   }));
 }
 
@@ -164,6 +176,7 @@ export function runFrameAction(s: DesignScreenState, id: FrameActionId, f: Frame
   const v = f.v;
   switch (id) {
     case "main":
+      if (picksAlternative(s, f)) return s.pickAlternative(v.alternative);
       return s.toggleMain(subjectOf(f));
     case "keep":
       return s.toggleKeep(subjectOf(f));
@@ -197,6 +210,8 @@ export function runFrameAction(s: DesignScreenState, id: FrameActionId, f: Frame
             .at(-1);
         if (step) s.showVersion(step);
       }
+      // A whole alternative leaves every state it is in.
+      if (picksAlternative(s, f)) return s.notThis(v.alternative);
       return void s.archiveAlternatives([v.alternative]);
     }
     case "more": {

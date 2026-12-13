@@ -21,13 +21,13 @@ import { type PaneValue, PaneStore } from "tunekit/core";
 import { explicitKnob } from "../../server/knobs.ts";
 import type { KnobConfig, KnobValue } from "../../server/types.ts";
 import { isLive, recommendedAlternative } from "../../server/types.ts";
-import { assetUrl } from "./api.ts";
+import { type AlternativeView, assetUrl } from "./api.ts";
 import { ArchivedGhost } from "./ArchivedGhost.tsx";
 import { PresetsRow } from "./Looks.tsx";
 import { Reason } from "./Reason.tsx";
 import type { ChoiceGroup, Choices, FineKnob } from "./choices.ts";
 import { FINE_GROUP, knobGroup } from "./choices.ts";
-import { canFrame, runFrameAction } from "./frameActions.ts";
+import { canFrame, picksAlternative, runFrameAction } from "./frameActions.ts";
 import { createHold } from "./holdPreview.ts";
 import { readonly } from "./host.ts";
 import { Icon } from "./icons.tsx";
@@ -594,10 +594,12 @@ function newestOf(s: DesignScreenState, alternative: string): VersionStep | unde
 
 // The state's alternatives, first and as a list: each a row with its poster and name, what
 // the agent says it is in the row's title and the version caption on stage.
-// Read as a question's answers are: a mouse on one previews it, a
-// rest holds it on stage, a click makes it Main (where there is a Main to make; else it only
-// goes on stage), and the agent's suggestion wears an answer's mark. Archived ones fold
-// under "Archived · N" to bring back.
+// Read as a question's answers are: a mouse on one previews it, a rest holds it on stage, a
+// click puts it on stage, and the agent's suggestion wears an answer's mark. On an idea
+// that picks one, the circle at the row's end picks the alternative in every state it has
+// (it waits for Send, which says so) and the ✕ beside it takes it out of them all; a row
+// that draws what an earlier one draws here says so, dimmed. On a Set a click makes the
+// item Main, as before. Archived ones fold under "Archived · N" to bring back.
 function AlternativesGroup(props: { s: DesignScreenState; c: Choices }) {
   const s = props.s;
   const c = props.c;
@@ -606,6 +608,13 @@ function AlternativesGroup(props: { s: DesignScreenState; c: Choices }) {
   const suggested = () => recommendedAlternative(s.design()?.asks ?? [], s.activeState());
   const title = () =>
     s.design()?.variants ? "Variants" : s.design()?.set ? "Set" : "Alternatives";
+  // Drawn the same as an earlier live alternative of the state, each at its newest version.
+  const sameAs = (v: AlternativeView) => {
+    const newest = (x: AlternativeView) => s.frameVersionOf(x) === x.version;
+    if (!v.draws || !isLive(v.status) || !newest(v)) return null;
+    const first = here().find((x) => isLive(x.status) && x.draws === v.draws && newest(x));
+    return first && first.alternative !== v.alternative ? first : null;
+  };
   return (
     <section class="chg" classList={{ shut: !c.isOpen(ALTERNATIVES_GROUP) }}>
       <GroupHead
@@ -649,6 +658,11 @@ function AlternativesGroup(props: { s: DesignScreenState; c: Choices }) {
               };
               const canKeep = () => canFrame(s, "keep", { v });
               const canOut = () => canFrame(s, "delete", { v });
+              // Picked as a whole alternative, from the row's end.
+              const whole = () => picksAlternative(s, { v });
+              const canPick = () => whole() && canFrame(s, "main", { v });
+              const decided = () => v.status === "inUse" && !s.pendingPicks().length;
+              const same = () => sameAs(v);
               return (
                 <Show
                   when={!s.ghostOn(v.state, v.alternative)}
@@ -656,29 +670,74 @@ function AlternativesGroup(props: { s: DesignScreenState; c: Choices }) {
                 >
                   <TileShell
                     label={alternativeName(v.alternative)}
-                    class="alt"
-                    on={mark() === "main"}
-                    kept={mark() === "keep"}
-                    title={
-                      suggested() === v.alternative
-                        ? ["Suggested by the agent", v.description].filter(Boolean).join(": ")
-                        : v.description || alternativeName(v.alternative)
-                    }
+                    class={same() ? "alt same" : "alt"}
+                    on={!whole() && mark() === "main"}
+                    kept={!whole() && mark() === "keep"}
+                    title={[
+                      suggested() === v.alternative ? "Suggested by the agent" : "",
+                      same() ? `Same as ${alternativeName(same()!.alternative)} here` : "",
+                      v.description || alternativeName(v.alternative),
+                    ]
+                      .filter(Boolean)
+                      .join(": ")}
                     onEnter={() => undefined}
                     onLeave={() => undefined}
                     hold={hold.on}
                     onPick={() => {
                       hold.stop();
                       show();
-                      runFrameAction(s, "main", { v });
+                      if (!whole()) runFrameAction(s, "main", { v });
                     }}
-                    marks={{
-                      keep: canKeep() ? () => runFrameAction(s, "keep", { v }) : undefined,
-                      ruleOut: canOut() ? () => runFrameAction(s, "delete", { v }) : undefined,
-                    }}
+                    marks={
+                      whole()
+                        ? undefined
+                        : {
+                            keep: canKeep() ? () => runFrameAction(s, "keep", { v }) : undefined,
+                            ruleOut: canOut()
+                              ? () => runFrameAction(s, "delete", { v })
+                              : undefined,
+                          }
+                    }
                     extra={
-                      <Show when={used() === v.alternative}>
+                      <Show when={!whole() && used() === v.alternative}>
                         <small>In use</small>
+                      </Show>
+                    }
+                    over={
+                      <Show when={whole() && (canPick() || canOut() || decided())}>
+                        <span class="altr">
+                          <Show when={canOut()}>
+                            <button
+                              type="button"
+                              class="ib altr-x"
+                              aria-label={`Not ${alternativeName(v.alternative)}`}
+                              title="Not this"
+                              onClick={() => runFrameAction(s, "delete", { v })}
+                            >
+                              <Icon name="close" />
+                            </button>
+                          </Show>
+                          <Show
+                            when={!decided()}
+                            fallback={
+                              <span class="altr-pk done" role="img" aria-label="Decided">
+                                <Icon name="check" />
+                              </span>
+                            }
+                          >
+                            <Show when={canPick()}>
+                              <button
+                                type="button"
+                                class="altr-pk"
+                                classList={{ on: mark() === "main" }}
+                                aria-pressed={mark() === "main"}
+                                aria-label={`Pick ${alternativeName(v.alternative)}`}
+                                title={mark() === "main" ? "Your pick: goes with Send" : "Pick"}
+                                onClick={() => runFrameAction(s, "main", { v })}
+                              />
+                            </Show>
+                          </Show>
+                        </span>
                       </Show>
                     }
                   >
@@ -688,10 +747,15 @@ function AlternativesGroup(props: { s: DesignScreenState; c: Choices }) {
                       aria-hidden="true"
                     />
                     <PosterPic url={poster()} keep />
+                    <Show when={same()}>
+                      <i class="altp-eq" aria-hidden="true">
+                        =
+                      </i>
+                    </Show>
                     {/* One corner, one mark: once it is the Main, the suggestion has been
                         answered. */}
                     <Show
-                      when={mark() === "main"}
+                      when={!whole() && mark() === "main"}
                       fallback={
                         <Show when={suggested() === v.alternative}>
                           <i class="altp-pick" aria-hidden="true" />
@@ -706,7 +770,8 @@ function AlternativesGroup(props: { s: DesignScreenState; c: Choices }) {
                       {[
                         onStage() ? "on stage" : "",
                         suggested() === v.alternative ? "suggested by the agent" : "",
-                        mark() === "main" ? "Main" : mark() ? "kept" : "",
+                        same() ? `same as ${alternativeName(same()!.alternative)} here` : "",
+                        decided() ? "decided" : mark() === "main" ? "picked" : mark() ? "kept" : "",
                       ]
                         .filter(Boolean)
                         .map((x) => `, ${x}`)

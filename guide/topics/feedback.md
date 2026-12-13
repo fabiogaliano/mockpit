@@ -243,9 +243,10 @@ what and where:
   project; `planned` ones aren't drawn yet). Put each step on a screen: an existing state,
   a new state (publish with `flow` and `state` and no body: the state is declared there,
   not drawn) or a planned screen (`kind: "screen"`, no body). Place them in order with
-  `flow` and `step`, set the idea's `for` to `flow:<name>`, and ask one question on the idea,
-  id `placement`, `multi`: one answer per step, `Running → today · Now`, so the user keeps
-  the ones that fit. It stays open until the idea is for a flow written since the use.
+  `flow` and `step`, set the idea's `for` to `flow:<name>`, and `say` on the idea, in one
+  line, where the steps now live (`Running → today · Now`). Don't ask a question: the user
+  says so if it is the wrong place. It stays open until the idea is for a flow written
+  since the use.
 - `instanceIn`: the designs that show a component that just changed, a use or your own
   publish of a new current version (that write's result carries `followUps` and a batch of
   its own for the component), each Ready or not as it stands; a Ready component now reads

@@ -217,8 +217,9 @@ export const historyRow = (alternative: AlternativeView, version: number): Histo
   alternative.history?.find((h) => h.version === version);
 
 // Every state an ask is shown on, in the design's order: its own state; each
-// state holding its part; for a design-wide ask that picks between alternatives,
-// each state with one of those alternatives; any other design-wide ask, every state.
+// state holding its part; a design-wide ask, the states it said its answers show on,
+// else, when it picks between alternatives, each state with one of those alternatives,
+// else every state.
 export function askStates(
   ask: Ask,
   design: Pick<DesignDetail, "states" | "parts">,
@@ -236,6 +237,9 @@ export function askStates(
     if (holding.length) return holding;
     return ask.state !== undefined && all.includes(ask.state) ? [ask.state] : all.slice(0, 1);
   }
+  // Said by the agent, so the question waits there instead of over every state.
+  const about = all.filter((s) => s !== null && (ask.states ?? []).includes(s));
+  if (about.length) return about;
   const named = new Set(ask.options.flatMap((o) => (o.alternative ? [o.alternative] : [])));
   if (named.size) {
     const having = all.filter((s) =>
@@ -1907,7 +1911,7 @@ type StepSource = Pick<
   | "rewrites"
 >;
 
-const posterOfSurfaces = (surfaces: readonly object[]) => {
+export const posterOfSurfaces = (surfaces: readonly object[]) => {
   const page = surfaces.find((s) => "kind" in s && s.kind === "html");
   return page && "poster" in page && typeof page.poster === "string" ? { poster: page.poster } : {};
 };

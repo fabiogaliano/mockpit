@@ -8,7 +8,7 @@ import { ROUTED_NOTE } from "./handoff.ts";
 import { designLink } from "./links.ts";
 import { reactionLine, type SendAsk, sendLines, useLine } from "./sendLines.ts";
 import { standingOf, type StandingView, standingView } from "./standings.ts";
-import { archivedAnswer, optionStates, withAddedAnswers } from "./alternativeQuestion.ts";
+import { archivedAnswer, optionStates, withColorAnswers } from "./alternativeQuestion.ts";
 import { shipped } from "./ready.ts";
 import type { IdeaTarget } from "./apiViews.ts";
 import {
@@ -181,7 +181,7 @@ function moreAnswers(
 ): MoreAnswers | undefined {
   const stored = design.asks.find((a) => a.id === more.ask);
   if (!stored) return undefined;
-  const ask = withAddedAnswers(stored, design, posts);
+  const ask = withColorAnswers(stored, design, posts);
   const st = sent ?? standingOf(design, ask.id);
   const view = standingView(ask, st);
   // An alternative answer whose alternative is archived is as hidden as one the user hid, with
@@ -273,7 +273,7 @@ function answered(
     const stored = design?.asks.find((a) => a.id === askId);
     const ask =
       design && stored
-        ? withAddedAnswers(stored, design, posts)
+        ? withColorAnswers(stored, design, posts)
         : design && builtinAsk(design, posts, askId);
     const answer = reply.answers[askId];
     const ids = answer === undefined ? [] : Array.isArray(answer) ? answer : [answer];

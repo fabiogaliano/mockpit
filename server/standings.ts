@@ -11,7 +11,7 @@ import {
   type HiddenAnswer,
   type Post,
 } from "./types.ts";
-import { optionStates, type AlternativeRow, withAddedAnswers } from "./alternativeQuestion.ts";
+import { optionStates, type AlternativeRow, withColorAnswers } from "./alternativeQuestion.ts";
 
 export const MAX_WHY = 300;
 
@@ -120,7 +120,7 @@ export function keptAlternatives(design: Design, posts: AlternativeRow[]): Set<s
   for (const [askId, s] of Object.entries(design.standings)) {
     if (!s.kept.length) continue;
     const stored = design.asks.find((a) => a.id === askId);
-    const ask = stored ? withAddedAnswers(stored, design, posts) : builtinAsk(design, posts, askId);
+    const ask = stored ? withColorAnswers(stored, design, posts) : builtinAsk(design, posts, askId);
     if (!ask || ask.scope === "part") continue;
     for (const id of s.kept) {
       const o = ask.options.find((x) => x.id === id);
