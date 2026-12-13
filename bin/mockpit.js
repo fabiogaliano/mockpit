@@ -229,6 +229,7 @@ mockpit icons remove <set> [<set>...]
 mockpit publish --design <slug> --surfaces <json|file> [options]
 mockpit publish --design <slug> --parts <name=file|-> ... [options]
 mockpit publish --design <slug> --swaps <part#swap=file|-> ... [options]
+mockpit publish --design <slug> --alternative <name> --states <state=file> ... [options]
 mockpit publish --design <slug> [--state s] [--alternative v] --withdraw
   Creates the design, state or alternative, or the next version of an existing one.
   One request gets one version: fixes to it before the user acts use --amend.
@@ -252,6 +253,8 @@ mockpit publish --design <slug> [--state s] [--alternative v] --withdraw
                      a missing id removes it, order is the list order
   --parts <name=file|->   replace only the element carrying data-part="name"
                      (name#key for one instance) in the latest version; repeatable
+  --states <state=file>   one alternative drawn in several states, in one call:
+                     repeat it per state, in the order the user meets them
   --swaps <part#swap=file|->  replace the element carrying data-part="part"
                      data-swap="swap" in the latest version, or add it after
                      that part's other swaps; the marks are added if missing
@@ -1147,9 +1150,16 @@ function printPublished(result, flags) {
     : flags.amend
       ? " (amended)"
       : "";
-  console.log(
-    `${design.slug}/${stateLabel(post.state)}${post.alternative ?? post.variant} v${post.version}${branch && post.from ? ` (from v${post.from})` : ""}${how} · ${result.url}`,
-  );
+  if (result.posts) {
+    const name = post.alternative ?? post.variant;
+    console.log(
+      `${design.slug}/${name} in ${result.posts.map((p) => `${p.state} v${p.version}`).join(", ")}${how} · ${result.url}`,
+    );
+    if (result.failed) console.log(`failed: ${result.failed.state}: ${result.failed.error}`);
+  } else
+    console.log(
+      `${design.slug}/${stateLabel(post.state)}${post.alternative ?? post.variant} v${post.version}${branch && post.from ? ` (from v${post.from})` : ""}${how} · ${result.url}`,
+    );
   for (const { state, parts } of result.parts ?? []) {
     if (parts.length === 0) continue;
     console.log(`parts${state ? ` (${state})` : ""}: ${parts.map((p) => p.name).join(", ")}`);
@@ -1244,6 +1254,7 @@ function parsePublishFlags() {
       surfaces: { type: "string" },
       parts: { type: "string", multiple: true },
       swaps: { type: "string", multiple: true },
+      states: { type: "string", multiple: true },
       knobs: { type: "string" },
       "alternative-knobs": { type: "string" },
       looks: { type: "string" },
@@ -1281,14 +1292,16 @@ function readPartFlags(values, slug, flag = "parts") {
   const example =
     flag === "parts"
       ? `mockpit publish --design ${slug} --parts body=body.html`
-      : `mockpit publish --design ${slug} --swaps entry#skeleton=skeleton.html`;
+      : flag === "states"
+        ? `mockpit publish --design ${slug} --alternative sheet --states "Empty=empty.html" --states "Filled=filled.html"`
+        : `mockpit publish --design ${slug} --swaps entry#skeleton=skeleton.html`;
   const parts = {};
   let stdin = false;
   for (const raw of values) {
     const at = raw.indexOf("=");
     if (at <= 0 || at === raw.length - 1) {
       die(
-        `--${flag} needs ${flag === "parts" ? "name" : "part#swap"}=file (got "${raw}")`,
+        `--${flag} needs ${flag === "parts" ? "name" : flag === "states" ? "state" : "part#swap"}=file (got "${raw}")`,
         example,
       );
     }
@@ -1327,10 +1340,11 @@ async function publishDesign() {
     flags.surfaces !== undefined && "--surfaces",
     flags.parts?.length && "--parts",
     flags.swaps?.length && "--swaps",
+    flags.states?.length && "--states",
   ].filter(Boolean);
   if (given.length > 1) {
     die(
-      `pass one of --html, --surfaces, --parts or --swaps, not ${given.join(" and ")}`,
+      `pass one of --html, --surfaces, --parts, --swaps or --states, not ${given.join(" and ")}`,
       `mockpit publish --help`,
     );
   }
@@ -1341,6 +1355,7 @@ async function publishDesign() {
   }
   const parts = readPartFlags(flags.parts, slug);
   const swaps = readPartFlags(flags.swaps, slug, "swaps");
+  const states = readPartFlags(flags.states, slug, "states");
   let surfaces =
     flags.surfaces === undefined ? undefined : readJsonFlag("surfaces", flags.surfaces);
   if (surfaces !== undefined && !Array.isArray(surfaces)) {
@@ -1365,6 +1380,7 @@ async function publishDesign() {
     !surfaces &&
     !parts &&
     !swaps &&
+    !states &&
     !flags.fork &&
     flags.flow === undefined &&
     !declaring &&
@@ -1410,6 +1426,7 @@ async function publishDesign() {
     ...(surfaces && { surfaces }),
     ...(parts && { parts }),
     ...(swaps && { swaps }),
+    ...(states && { states, ...(normalizeKits(flags.kit) && { kits: normalizeKits(flags.kit) }) }),
     ...(poster && { poster }),
     ...(!poster && findBrowser() && { posterComing: true }),
     ...(flags.amend && { amend: true }),
@@ -1420,15 +1437,17 @@ async function publishDesign() {
     { report: "die", fix: `mockpit read ${slug}` },
   );
   printPublished(result, flags);
-  if (!poster && result.post?.surfaces?.some((s) => s.kind === "html") && !result.withdrawn) {
+  // `--states` wrote one entry per state: each gets its still.
+  for (const post of result.posts ?? (result.post ? [result.post] : [])) {
+    if (poster || result.withdrawn || !post.surfaces?.some((s) => s.kind === "html")) continue;
     queuePoster({
       base: BASE,
       token: TOKEN,
       client: HEADERS["x-mockpit-client"],
       session,
       design: result.design.id,
-      postId: result.post.id,
-      version: result.post.version,
+      postId: post.id,
+      version: post.version,
     });
   }
   return result;

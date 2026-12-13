@@ -329,6 +329,7 @@ function replyLines(reply: Reply, asks: AnsweredAsk[], design: Design | undefine
             },
           ],
           reply.usedIn?.target ?? null,
+          !!verdict.picks && !design?.set,
         )
       : null;
   const said: SendAsk[] = asks.map((a) => ({

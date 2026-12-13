@@ -8,7 +8,13 @@ import { createSignal, For, Show } from "solid-js";
 import { framePicks } from "../../server/marks.ts";
 import { isLive } from "../../server/types.ts";
 import type { AlternativeView } from "./api.ts";
-import { canDesign, canFrame, runFrameAction, subjectOf } from "./frameActions.ts";
+import {
+  canDesign,
+  canFrame,
+  picksAlternative,
+  runFrameAction,
+  subjectOf,
+} from "./frameActions.ts";
 import { host, readonly } from "./host.ts";
 import { Icon } from "./icons.tsx";
 import { alternativeName, isBuiltinAsk } from "./logic.ts";
@@ -119,6 +125,13 @@ export function PhoneFoot(props: {
     }
   };
   const mark = (v: AlternativeView) => s.markOf(subjectOf({ v }));
+  // A whole alternative reads as its row does beside a desktop's design: a dot while the
+  // pick waits for Send, a check once a Send decided it.
+  const whole = (v: AlternativeView) => picksAlternative(s, { v });
+  const picked = (v: AlternativeView) =>
+    whole(v) ? s.pickedAlternative(v.alternative) && !decided(v) : mark(v) === "main";
+  const decided = (v: AlternativeView) =>
+    v.status === "inUse" && !(whole(v) && s.pendingPicks().length);
   const run = (id: "main" | "delete") => {
     const at = acts();
     setActs(null);
@@ -137,9 +150,9 @@ export function PhoneFoot(props: {
                 class="pchip"
                 classList={{ on: onStage(v) }}
                 aria-pressed={onStage(v)}
-                aria-label={`${alternativeName(v.alternative)}${
-                  mark(v) === "main" ? ", picked" : ""
-                }${v.status === "inUse" ? ", in use" : ""}`}
+                aria-label={`${alternativeName(v.alternative)}${picked(v) ? ", picked" : ""}${
+                  decided(v) ? (whole(v) ? ", decided" : ", in use") : ""
+                }`}
                 title={offers(v) ? "Hold to pick or remove" : undefined}
                 onPointerDown={(e) => press(e, v)}
                 onPointerMove={drift}
@@ -154,10 +167,12 @@ export function PhoneFoot(props: {
                 }}
                 onClick={() => tap(v)}
               >
-                <Show when={mark(v) === "main"}>
-                  <Icon name="star" />
+                <Show when={picked(v)}>
+                  <Show when={whole(v)} fallback={<Icon name="star" />}>
+                    <i class="pchip-pk" aria-hidden="true" />
+                  </Show>
                 </Show>
-                <Show when={v.status === "inUse"}>
+                <Show when={decided(v)}>
                   <Icon name="check" />
                 </Show>
                 <span>{alternativeName(v.alternative)}</span>
@@ -176,14 +191,18 @@ export function PhoneFoot(props: {
             >
               <Show when={canFrame(s, "main", { v: at().v })}>
                 <button type="button" role="menuitem" onClick={() => run("main")}>
-                  <Icon name="star" />
-                  {mark(at().v) === "main" ? "Unpick" : "Pick"}
+                  <Show when={whole(at().v)} fallback={<Icon name="star" />}>
+                    <i class="pchip-pk" classList={{ off: !picked(at().v) }} aria-hidden="true" />
+                  </Show>
+                  {picked(at().v) ? "Unpick" : "Pick"}
                 </button>
               </Show>
               <Show when={canFrame(s, "delete", { v: at().v })}>
                 <button type="button" role="menuitem" class="rm" onClick={() => run("delete")}>
-                  <Icon name="trash" />
-                  Remove
+                  <Show when={whole(at().v)} fallback={<Icon name="trash" />}>
+                    <Icon name="close" />
+                  </Show>
+                  {whole(at().v) ? "Not this" : "Remove"}
                 </button>
               </Show>
             </div>

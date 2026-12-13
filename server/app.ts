@@ -655,6 +655,8 @@ const fail = (status: number, error: string, extra: Record<string, unknown> = {}
 });
 
 const MAX_DESCRIPTION = 400;
+// How many states one publish may draw an alternative in.
+const MAX_PUBLISH_STATES = 24;
 // How soon a second version of the same alternative reads as a fix to the first.
 const AMEND_WINDOW_MS = 5 * 60_000;
 const MAX_SOURCE = 1024;
@@ -2782,10 +2784,92 @@ export function createApp({
   // Exactly one body: `html`, the full ordered `surfaces` list, or `parts` or
   // `swaps` spliced into the alternative's latest (or `from`) version.
   async function publishFlow(body: any, ctx: FlowContext): Promise<FlowResult> {
+    if (body && typeof body === "object" && body.states !== undefined)
+      return publishStates(body, ctx);
     const result = await publishWrite(body, ctx);
     if (body?.sheet !== undefined) return withSheet(result, body.sheet);
     warmPublishedRow(result);
     return result;
+  }
+
+  // `states` is one alternative drawn in several states, `{state: html}`: one write per
+  // state, in the order given, answered as one. A state that fails after others were
+  // written is said in `failed` on an ok result, never as an error: the writes before it
+  // already carry the feedback they collected, and an error body would lose it.
+  async function publishStates(body: any, ctx: FlowContext): Promise<FlowResult> {
+    const example = '"states": {"Empty": "<main>…</main>", "Filled": "<main>…</main>"}';
+    const { states, ...rest } = body;
+    if (!states || typeof states !== "object" || Array.isArray(states))
+      return fail(400, `"states" must be an object of state name to html, e.g. ${example}`);
+    const entries = Object.entries(states as Record<string, unknown>);
+    if (entries.length === 0 || entries.length > MAX_PUBLISH_STATES)
+      return fail(400, `"states" takes 1 to ${MAX_PUBLISH_STATES} states, e.g. ${example}`);
+    const clash = [
+      "state",
+      "html",
+      "surfaces",
+      "parts",
+      "swaps",
+      "fork",
+      "from",
+      "withdraw",
+      "flow",
+      "step",
+      "poster",
+    ].filter((k) => rest[k] !== undefined && rest[k] !== false);
+    if (clash.length)
+      return fail(
+        400,
+        `"states" publishes html per state and takes no ${clash.map((k) => `"${k}"`).join(", ")}; publish that state by itself`,
+      );
+    for (const [name, html] of entries) {
+      if (!stateArg(name)) return fail(400, `"states": a state needs a name, e.g. ${example}`);
+      if (typeof html !== "string" || !html.trim())
+        return fail(400, `"states": "${name}" needs its html, e.g. ${example}`);
+    }
+    const { sheet, ...each } = rest;
+    const done: any[] = [];
+    let failed: Record<string, unknown> | null = null;
+    let created = false;
+    for (const [state, html] of entries) {
+      const session = typeof each.session === "string" ? each.session : done[0]?.sessionId;
+      const result = await publishWrite({ ...each, state, html, ...(session && { session }) }, ctx);
+      if (result.status >= 300) {
+        if (!done.length) return result;
+        failed = { state, ...(result.body as object) };
+        break;
+      }
+      created ||= result.status === 201;
+      warmPublishedRow(result);
+      done.push(result.body);
+    }
+    const last = done.at(-1);
+    const union = (key: "nudges" | "warnings") => [
+      ...new Set(done.flatMap((b) => (b[key] as string[] | undefined) ?? [])),
+    ];
+    const nudges = [
+      ...union("nudges"),
+      ...(failed
+        ? [
+            `"${String(failed.state)}" was not published: ${String(failed.error)}. The states before it were`,
+          ]
+        : []),
+    ];
+    const warnings = union("warnings");
+    const combined = ok(
+      {
+        ...last,
+        // The link opens where the story starts.
+        url: done[0].url,
+        posts: done.map((b) => b.post),
+        ...(nudges.length ? { nudges } : {}),
+        ...(warnings.length ? { warnings } : {}),
+        ...(failed ? { failed } : {}),
+        feedback: done.flatMap((b) => b.feedback ?? []),
+      },
+      created ? 201 : 200,
+    );
+    return sheet !== undefined ? withSheet(combined, sheet) : combined;
   }
 
   const sheetKnobSetting = (id: string) => `sheetKnob:${id}`;

@@ -2446,6 +2446,7 @@ export function createDesignScreen(
     const text = useLine(
       picks.map((p) => ({ ...p, version: 0 })),
       design()?.target?.title ?? null,
+      true,
     );
     return [{ of: { kind: "use" }, text }, ...draftLines()];
   });

@@ -100,7 +100,8 @@ Rules of thumb:
   only motion or a click shows; `"when"` hides a knob idle in another's values; an `action`
   knob plays a motion): the user compares, picks one and sends, without a question, and the
   pick arrives as a `use` verdict. Name an alternative the same in every state it draws: it
-  is picked, and taken out, as one. An alternative decides
+  is picked, and taken out, as one; `states: {state: html}` (CLI `--states "State=file"`,
+  repeated) publishes it in all of them in one call. An alternative decides
   everything it differs on; don't re-ask it. Declare knobs for what is worth fine-tuning even
   unasked.
 - The html is the UI alone. Say what an alternative is in `description`, never as text

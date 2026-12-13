@@ -257,7 +257,7 @@ export const MCP_TOOL_DEFS: ToolDef[] = [
   {
     name: "publish",
     description:
-      "Create or version one alternative of one state of a design. One of html, surfaces (the full ordered list), parts or swaps (splice the latest version); kind screen or component and none, to plan it; or looks alone. Returns parts per state, nudges, feedback.",
+      "Create or version one alternative of one state of a design, or of several with states. One of html, states, surfaces (the full ordered list), parts or swaps (splice the latest version); kind screen or component and none, to plan it; or looks alone. Returns parts per state, nudges, feedback.",
     params: {
       ...ALTERNATIVE_REF,
       title: { t: "string", d: field.title },
@@ -270,6 +270,10 @@ export const MCP_TOOL_DEFS: ToolDef[] = [
       becomes: { t: "string", d: field.becomes },
       source: { t: "string", d: field.source },
       html: { t: "string", d: field.html },
+      states: {
+        t: "object",
+        d: "{state: html}: the alternative in each state, in the user's order",
+      },
       poster: { t: "string", d: field.poster },
       surfaces: {
         t: "surfaces",
@@ -624,6 +628,8 @@ const writeOutput = {
   post: entryNamed({ state: nullStr, version: num })
     .optional()
     .describe("Absent when planned: nothing is drawn yet"),
+  posts: z.array(bag).optional().describe("With states: the entry written in each"),
+  failed: bag.optional().describe("With states: the state that was not written, and why"),
   planned: z.boolean().optional(),
   sessionId: str,
   url: str.describe("The link to send the user: opens Focus on what this wrote"),

@@ -27,6 +27,11 @@ when the user asks, hides or deletes their older versions (`hideOlder`, `deleteO
 deleting skips any version a reply, comment, question, instance, copy, fork or Ready mark points at,
 `deleteBlocker` in `server/app.ts`); `edit` changes a design (slug, title, kind, area,
 group, variants, set, for, becomes, source, spec, or the first name of its one unnamed state) without a new version, renames a project, sets its area order, or says what the project or one area is for;
+`publish` with `states` (`{state: html}`, CLI `--states "State=file"` repeated) draws one
+alternative in several states in one call: one write per state, in order, answered as one
+(`publishStates` in `server/app.ts`: `posts` lists each entry, the link opens the first, and a
+state that fails after others were written is `failed` on an ok result, so the feedback those
+writes collected is never lost in an error body);
 `publish` with `amend` replaces an alternative's latest version in place and with
 `withdraw` deletes it, both only from the session that published it and only
 while the user hasn't acted on it (`touchedBy` in `server/app.ts`). A
@@ -419,7 +424,8 @@ Stances reversed knowingly, so nobody restores them by accident:
   batch delivers them as `reply.lines`. A reply's `more`, `update` and a revise `verdict`
   repeat the first of each kind for older readers; `moreAlso` and `updateAlso` hold the
   rest. A Use is its own reply, `verdict: {kind: "use", picks}` (`useLine` its line, an
-  alternative picked across its states named once), and
+  alternative picked across its states named once; a pick among an idea's alternatives, which
+  a Send carried, reads "Pick …", never "Use …"), and
   archives nothing; its toast offers to archive the other live frames of the states it took
   picks from (`unpickedBeside` in `state.ts`, through `archiveAlternatives`, with its Undo).
   On an idea that picks one of several, Send is the one way out: a pick made since the last
@@ -674,7 +680,8 @@ Stances reversed knowingly, so nobody restores them by accident:
     the state to pick under it, "N to decide" and ⋯ (`PhoneTop.tsx`): ⋯ holds versions and
     history, Activity, Spec, the view, Pages and Archive, each a sheet. The foot
     (`PhoneFoot.tsx`) is the alternatives as chips (a tap shows one, a tap on the one on
-    stage opens its note, a hold offers Pick and Remove), then New version, Try, Comment
+    stage opens its note, a hold offers Pick and Not this for a whole alternative, which wears
+    its row's dot while the pick waits for Send and a check once decided), then New version, Try, Comment
     and one button: Use while picks wait, else Send. The question is a sheet over the foot
     (`QuestionCard`), opening by itself while one waits; history and activity are a bottom
     panel (`BottomPanel`); there is no Side by side. "To decide" (`waiting.ts`) is the

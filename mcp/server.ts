@@ -261,25 +261,26 @@ const handlers: Record<string, (args: any) => Promise<unknown>> = {
       html,
       parts: readPartFiles(args.parts),
       swaps: readPartFiles(args.swaps),
+      states: readPartFiles(args.states),
       poster: await posterId(args.poster, session),
       session,
       agent: AGENT,
       project: resolveProject(args.project),
       ...(taking?.findBrowser() ? { posterComing: true } : {}),
     });
-    if (
-      taking &&
-      result.post?.surfaces?.some((s: { kind: string }) => s.kind === "html") &&
-      !result.withdrawn
-    ) {
+    // `states` wrote one entry per state: each gets its still.
+    type Written = { id: string; version: number; surfaces?: { kind: string }[] };
+    const written: Written[] = result.posts ?? (result.post ? [result.post] : []);
+    for (const entry of written) {
+      if (!taking || result.withdrawn || !entry.surfaces?.some((s) => s.kind === "html")) continue;
       taking.queuePoster({
         base: API.replace(/\/$/, ""),
         token: TOKEN,
         client: CLIENT,
         session,
         design: result.design.id,
-        postId: result.post.id,
-        version: result.post.version,
+        postId: entry.id,
+        version: entry.version,
       });
     }
     return result;

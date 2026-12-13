@@ -509,7 +509,9 @@ project › design › state › alternative › version. A project is the repo;
 idea, screen or component, by slug; a state is one thing the user sees in it, in
 their words ("Writing"), omitted for a single-state design; an alternative is a parallel
 take, one of several to choose between, and it runs across the states: give it the same
-name in every state it draws, since the user picks it, and takes it out, as one. An idea's
+name in every state it draws, since the user picks it, and takes it out, as one. One
+publish draws it in all of them: \`--states "Empty=e.html" --states "Filled=f.html"\` (MCP
+and HTTP \`states: {state: html}\`), in the order the user meets them. An idea's
 states that tell a story are its steps: \`mockpit edit --design <slug> --states
 "First,Second"\` puts them in the order the user meets them. Versions are an
 alternative's history in one state. A screen or

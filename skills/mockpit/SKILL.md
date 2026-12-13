@@ -58,7 +58,8 @@ The loop never waits for the user:
    Fine-tune, for what only motion or a click shows; `"when"` hides a knob idle in another's
    values; an `action` knob plays a motion); add `--set` on an idea when all items ship together (each
    item gets its own per-knob `★ Main` and all live items ship on Use). Name an alternative
-   the same in every state it draws: the user compares, picks it as one and sends, and the
+   the same in every state it draws (`--states "State=file"`, repeated, publishes it in all
+   of them in one call): the user compares, picks it as one and sends, and the
    pick arrives as a `use` verdict; one they take out is in `ruledOut`. On a Sheet they
    mark cells Main / Bookmark (`keep`) / Delete (`deleted`). `mockpit ask` only when a choice blocks
    your next step; its options carry an `alternative`, knob `set` or `palette`. An

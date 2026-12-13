@@ -5959,6 +5959,24 @@ html:has(.design-screen) {
   width: 15px;
   height: 15px;
 }
+/* The pick waiting for Send: the row's filled circle, at a chip's size. */
+.pchip-pk {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--keep-ink);
+  box-shadow:
+    0 0 0 1.5px var(--page),
+    0 0 0 3px var(--keep-ink);
+}
+/* In the hold menu, before it is picked: the empty circle a row offers. */
+.pchip-pk.off {
+  background: none;
+  box-shadow:
+    0 0 0 3px var(--page),
+    0 0 0 4.5px currentColor;
+}
 .pnote {
   margin: 0;
   padding: 0 2px;
@@ -9803,6 +9821,10 @@ button.allg-cell:hover {
 .allg.narrow .allg-live {
   aspect-ratio: 9 / 18;
 }
+/* The thumb fits the box it is given: without a height it is no picture at all. */
+.allg-live > .thumb {
+  height: 100%;
+}
 .allg-cell.same > :is(img, .allg-live) {
   filter: grayscale(1);
   opacity: 0.22;
@@ -11946,6 +11968,8 @@ button.altr-pk:hover {
   }
   .cht-w:hover .altr-x,
   .cht-w:focus-within .altr-x,
+  .allg-row:hover .altr-x,
+  .allg-row:focus-within .altr-x,
   .cht-w:has(.cht-at.held) .altr-x {
     opacity: 1;
   }
