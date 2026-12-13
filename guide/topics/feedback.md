@@ -156,7 +156,8 @@ list showed it before it went (a Use first). Read it first, then the fields:
    main?, look?, values?, tuned?, as?}`: the frame at that version, worn in that look or those
    values, with its own tune. On an idea for a design, `usedIn` says where mockpit copied
    them and `lines[0]` reads "Use in hero: put football (Main) with marks petals; flowers in
-   the code". Build them into the product's code, then `export`. Picks arrive whether or not
+   the code", or, for a pick among an idea's alternatives that a Send carried, "Pick sheet
+   for import: put in the code". Build them into the product's code, then `export`. Picks arrive whether or not
    you asked a question. A reply from before picks has only `alternative` and `version`.
    On a variants design every entry says `variant` instead of `alternative`, as do its
    batch's `inUse`, `archived` and messages, and `move`'s result.
